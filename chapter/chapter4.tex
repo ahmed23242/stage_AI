@@ -1,0 +1,1529 @@
+\chapter{Réalisation et développement}
+
+\section{Système d'authentification et sécurité globale}
+
+\subsection{Architecture d'authentification centralisée}
+
+Le système d'authentification constitue le socle sécuritaire de la plateforme TAAZOUR. Il implémente une approche centralisée permettant l'accès unifié aux différentes composantes de l'écosystème (application mobile et interface web administrative).
+
+\subsection*{Authentification et mécanismes de sécurité}
+
+\subsubsection*{1. Mécanisme principal}
+L’authentification est gérée via la bibliothèque \textbf{NextAuth.js}, qui permet une gestion sécurisée des sessions côté serveur et client. Ce choix garantit une intégration fluide avec l'écosystème Next.js et une configuration avancée des flux de connexion, de sessions et des stratégies de sécurité.
+
+\subsubsection*{2. Flux de connexion}
+
+\begin{itemize}
+    \item \textbf{Connexion standard} : L’utilisateur saisit son email et son mot de passe dans un formulaire de connexion. Une fois les identifiants validés, une session sécurisée est établie.
+    
+    \item \textbf{Première connexion obligatoire} : Lors de sa première connexion, l'utilisateur est redirigé vers une page de changement de mot de passe. Ce mot de passe initial, généré par l’administrateur, doit être modifié afin que seul l’utilisateur légitime détienne les accès définitifs.
+    
+    \item \textbf{Gestion des sessions} : Les sessions sont stockées à l’aide de cookies sécurisés configurés avec les attributs \texttt{httpOnly}, \texttt{secure}, et \texttt{sameSite}, limitant les risques de vol de session (XSS, CSRF).
+\end{itemize}
+
+\subsubsection*{3. Mécanismes de sécurité renforcés}
+
+\begin{itemize}
+    \item \textbf{Double authentification (2FA)} : L'accès aux fonctionnalités critiques nécessite une deuxième étape de validation, soit par email, soit par SMS, en complément du mot de passe.
+    
+    \item \textbf{Récupération de mot de passe} : En cas d’oubli, l’utilisateur peut initier une procédure de réinitialisation. Un code OTP (One-Time Password) est envoyé par SMS. Après vérification, un nouveau mot de passe peut être défini.
+    
+    \item \textbf{Déconnexion automatique} : Pour prévenir les accès non autorisés, une session est automatiquement interrompue après une période prolongée d’inactivité.
+\end{itemize}
+
+\subsubsection*{4. Gestion du compte utilisateur connecté}
+
+Une fois authentifié, l'utilisateur a accès aux fonctionnalités suivantes :
+
+\begin{itemize}
+    \item \textbf{Consultation des informations personnelles} : L’utilisateur peut visualiser toutes ses données personnelles, à l’exception du mot de passe pour des raisons de sécurité.
+    
+    \item \textbf{Modification sécurisée des données sensibles} : Toute modification critique (mot de passe, email, numéro de téléphone) est soumise à une double authentification afin de valider l’identité de l’utilisateur.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{authdiagram.png}
+    \caption{Diagramme de séquence du processus d'authentification}
+    \label{fig:auth-sequence}
+\end{figure}
+
+Le diagramme ci-dessus illustre les différentes étapes du processus de connexion, depuis la soumission des identifiants jusqu’à la validation de la session. Il met en évidence les échanges entre l’utilisateur, l’application cliente, et le serveur d’authentification, ainsi que les mécanismes de sécurité mis en œuvre à chaque étape.
+
+\subsection{Diagrammes de cas d'utilisation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Global Use Case Diagram.png}
+    \caption{Diagramme de cas d'utilisation global du système}
+    \label{fig:usecase-global}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{séquence de connexion.png}
+    \caption{Diagramme de séquence détaillé du processus de connexion}
+    \label{fig:sequence-connexion}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Use Case Diagram — Administrateur.png}
+    \caption{Diagramme de cas d'utilisation — Profil Administrateur}
+    \label{fig:usecase-admin}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Use Case Diagram — Super Admin.png}
+    \caption{Diagramme de cas d'utilisation — Profil Super Administrateur}
+    \label{fig:usecase-superadmin}
+\end{figure}
+
+\subsection{Gestion des tokens et sessions}
+\begin{itemize}
+    \item \textbf{Tokens de session} : Retournés par le backend (NextAuth) après authentification réussie.
+    \item \textbf{Stockage sécurisé} : Le mobile doit utiliser un espace sécurisé pour stocker les tokens.
+    \item \textbf{Requêtes ultérieures} : Doivent inclure le token dans les headers pour accéder aux endpoints protégés.
+\end{itemize}
+\subsection{OTP (One Time Password)}
+\begin{itemize}
+    \item \textbf{Gestion} : Les OTP sont générés, envoyés et vérifiés via une API backend dédiée. Cette API gère également l’expiration et le nombre de tentatives autorisées, afin de prévenir les attaques par force brute.
+    
+    \item \textbf{Canaux de communication} : L’OTP peut être transmis à l’utilisateur soit par SMS, soit par email, selon sa préférence :
+    \begin{itemize}
+        \item \textit{Email} : L’envoi est réalisé à l’aide de \textbf{Nodemailer}, un module open source pour Node.js permettant l’envoi d’emails côté serveur. Nodemailer est largement utilisé pour sa simplicité, sa fiabilité et sa compatibilité sans dépendances externes. Ce mode d’envoi est particulièrement adapté pour les utilisateurs internationaux (notamment les bailleurs).
+        \item \textit{SMS} : Pour ce canal, Ibtikar Technologies dispose d’un service OTP dédié, accessible via une clé d’authentification spécifique.
+    \end{itemize}
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.3\linewidth]{chapter/nodemailer.png}
+        \caption{Logo de Nodemailer}
+        \label{fig:nodemailer}
+    \end{figure}
+    
+    \item \textbf{Vérification} : L’utilisateur saisit l’OTP reçu, qui est ensuite validé via un endpoint backend sécurisé. Ce processus inclut la vérification de la validité temporelle du code et le contrôle du nombre de tentatives autorisées.
+\end{itemize}
+
+
+\subsection{Sécurité des communications}
+\begin{itemize}
+    \item \textbf{HTTPS} : Toutes les communications client-serveur passent par HTTPS.
+    \item \textbf{Services sécurisés} : Emails/SMS d’OTP envoyés via des services sécurisés.
+    \item \textbf{Headers de sécurité} : Configurés dans \texttt{next.config.js}.
+\end{itemize}
+
+\subsection{Prévention des attaques courantes}
+\begin{itemize}
+    \item \textbf{CSRF} : Protection par défaut avec NextAuth.
+    \item \textbf{XSS} : Validation et échappement des entrées utilisateur côté client et serveur.
+    \item \textbf{Brute-force} : Limitation du nombre de tentatives de connexion et d’OTP, blocage temporaire après plusieurs échecs.
+    \item \textbf{Sécurité des images} : Configuration Next.js pour éviter les failles liées à l’optimisation des images SVG/PNG.
+\end{itemize}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%            Section mobile %%%%%%%%%%
+\newpage
+\section{Application Mobile}
+\subsection{Introduction à l'application mobile}
+
+Dans le cadre de la modernisation des mécanismes de distribution des aides sociales, l’application mobile joue un rôle central en tant qu’outil opérationnel à destination des agents déployés sur le terrain. Conçue pour être utilisée dans des environnements souvent contraints (zones reculées, faible couverture réseau, diversité des profils utilisateurs), elle vise à garantir un accès fluide, sécurisé et fiable aux services de paiement.
+
+L'application mobile permet ainsi de centraliser les opérations de consultation, de vérification, d’authentification et d’exécution des paiements. Grâce à ses fonctionnalités intelligentes, notamment le support hors ligne, les multiples méthodes d’authentification et la gestion avancée des bénéficiaires, elle constitue un levier essentiel pour améliorer la réactivité, l’efficacité et la transparence du processus d’aide sociale.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{fluxmobile.png}
+    \caption{diagramme de flux d'utilisation d'application mobile}
+    \label{fig:Mobile_UML_flux}
+\end{figure}
+\subsection{la connexion et authentification des agents}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{mobilelogin.png}
+    \caption{page login d'application mobile}
+    \label{fig:enter-label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{verifyotpmobile.png}
+    \caption{la verfication d'un otp}
+    \label{fig:enter-label}
+\end{figure}
+\begin{itemize}
+    \item \textbf{Affichage des informations utilisateur} :
+    \begin{itemize}
+        \item Afficher nom, prénom, email, téléphone – sans le mot de passe.
+    \end{itemize}
+
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Use Case Diagram — Agent.png}
+    \caption{Diagramme de cas d'utilisation — Agent}
+    \label{fig:usecase-agent}
+\end{figure}
+
+
+\subsection{Écran d'Accueil de l'Agent Payeur}
+
+L’écran d’accueil de l’application mobile est spécialement conçu pour fournir à l’agent payeur un aperçu clair et synthétique de son activité en cours. Il constitue le point d’entrée principal vers les différentes fonctionnalités de paiement et de gestion de la mission.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{homescreen.png}
+  \caption{Écran d'accueil de l'application}
+\end{figure}
+
+\textbf{Informations affichées :}
+\begin{itemize}
+  \item \textbf{Nom de l’agent} : affiché en haut avec photo de profil, pour personnaliser l’interface.
+  \item \textbf{Localités} : indiquée sous le nom, en fonction de la géolocalisation. Ici, elle est marquée comme \textit{Localité inconnue} si la position n’a pas encore été synchronisée.
+  \item \textbf{Statistiques de paiement} :
+    \begin{itemize}
+      \item Paiements effectués et restants
+      \item Nombre de localités couvertes
+      \item Nombre de listes de paiement disponibles
+      \item Montant payé et montant restant (représenté sous forme de graphique circulaire avec valeurs en MRU ou en unités si les aides sotiales ne sont pas de cash transfert  ,)
+    \end{itemize}
+\end{itemize}
+\subsection{Écran de Profil de l'Agent Payeur}
+
+L’écran de profil permet à l’agent payeur de consulter ses informations personnelles enregistrées dans le système. Cette vue contribue à la transparence des rôles et à la personnalisation de l’expérience utilisateur.
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{profilescreen.png}
+  \caption{Écran de profil de l'utilisateur}
+\end{figure}
+
+\textbf{Détails affichés :}
+\begin{itemize}
+  \item \textbf{Photo de profil} : affichée en haut de l’écran pour identifier visuellement l’agent.
+  \item \textbf{Nom complet} : nom et prénom de l’agent payeur.
+  \item \textbf{Numéro National d’Identification (NNI)} : utilisé comme identifiant unique dans le système.
+  \item \textbf{Date et lieu de naissance} : pour vérification d'identité en cas de besoin.
+  \item \textbf{Rôle} : définit les droits et niveaux d'accès dans l’application (ex. : utilisateur, superviseur, etc.).
+  \item \textbf{Téléphone} : champ prévu pour afficher ou ajouter le numéro de contact.
+\end{itemize}
+
+\textbf{Objectifs de cet écran :}
+\begin{itemize}
+  \item Offrir à l’agent un espace personnel récapitulatif de ses informations.
+  \item Permettre une validation ou une mise à jour des données si nécessaire.
+  \item Renforcer la personnalisation de l’application, en adaptant certaines vues selon le rôle (agent, superviseur...).
+\end{itemize}
+
+\textbf{Navigation :} L’utilisateur peut accéder à cet écran à tout moment via l’onglet \textit{Profil} dans la barre de navigation inférieure.
+
+Cet écran est essentiel pour la gestion des profils utilisateurs, et permet de garantir que l'agent travaille bien sous sa propre identité, ce qui est crucial dans le cadre de missions de paiement sensibles.
+
+\textbf{Méthodes de paiement accessibles rapidement :}
+\begin{itemize}
+  \item \textbf{Appels} : permet de contacter directement un bénéficiaire si nécessaire.
+  \item \textbf{MRZ} : option de saisie manuelle ou semi-automatique via code de paiement.
+  \item \textbf{Scannez} : lancement de la caméra pour scanner un QR code lié au bénéficiaire.
+\end{itemize}
+
+\textbf{Navigation inférieure :}
+Une barre de navigation permet de passer rapidement aux autres sections de l’application :
+\begin{itemize}
+  \item \textit{Home} : page d’accueil
+  \item \textit{Localités} : accès à la liste des zones géographiques couvertes
+  \item \textit{Profile} : informations personnelles et paramètres
+\end{itemize}
+
+Cet écran permet ainsi à l’agent payeur de suivre en temps réel l’état d’avancement de sa mission, tout en accédant de manière fluide aux différentes méthodes de paiement, adaptées aux différents contextes rencontrés sur le terrain.
+
+\subsection{Paiement des Bénéficiaires et Visualisation Spatiale}
+
+
+\textbf{Définition :} Les bénéficiaires du projet sont des ménages identifiés et enregistrés dans une base de données généralement, chacun étant associé à une localité géographique.
+
+\textbf{Affichage :} Plusieurs écrans de l’application permettent d’afficher les bénéficiaires :
+
+
+Dans cette sou-sous-section, nous décrivons l'interface de l'application de gestion des paiements telle qu'illustrée dans l'image fournie.
+
+
+L'interface est divisée en deux onglets : "Payés" et "Impayés". L'onglet "Payés" est actuellement sélectionné, indiquant que l'utilisateur consulte la liste des paiements effectués.
+
+
+Chaque entrée contient une photo de profil, un nom, un numéro de téléphone et un numéro national d'identité. L'interface utilise une palette de couleurs principalement verte et blanche pour une meilleure lisibilité et un meilleur contraste.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{payedbeneficiaries.png}
+    \caption{Interface de l'application de gestion des paiements}
+    \label{fig:payment_app}
+\end{figure}
+\textbf{Affichage et consultation :} L’application mobile permet d’afficher la liste complète des bénéficiaires, avec pour chacun :
+\begin{itemize}
+  \item Le nom du ménage
+  \item Son identifiant unique
+  \item Sa localité de rattachement
+  \item Des informations complémentaires comme la taille du ménage, la couverture, etc.
+\end{itemize}
+\begin{figure}[h]
+\centering
+    \includegraphics[width=0.5\linewidth]{unpaidbeneficiaries.png}
+    \caption{beneficiares impayes}
+    \label{fig:enter-label}
+\end{figure}
+\textbf{Tri par proximité :} Une fonctionnalité clé consiste à classer dynamiquement les bénéficiaires selon leur proximité géographique à l’agent payeur. Grâce à la géolocalisation du téléphone de l’agent, l'application calcule la distance entre sa position actuelle et celle de chaque ménage. Ce classement permet de :
+\begin{itemize}
+  \item Optimiser l’itinéraire de l’agent sur le terrain
+  \item Prioriser les visites ou paiements aux ménages les plus proches
+  \item Gagner du temps et réduire les déplacements inutiles
+\end{itemize}
+
+\subsubsection{Liste des Localités}
+
+\textbf{Définition :} Les localités correspondent aux zones géographiques couvertes par le projet, telles que les quartiers, villages ou communes.
+
+\textbf{Fonctionnalités:}
+\begin{itemize}
+  \item Affichage d’une liste complète des localités dans un écran dédié
+  \item Possibilité de filtrer les localités selon plusieurs critères (région, population, couverture, etc.)
+  \item Consultation de statistiques agrégées : nombre de ménages, taux de couverture, progression des paiements, etc.
+  \item Accès direct à la liste des bénéficiaires associés à une localité donnée
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Carte Interactive}
+
+\textbf{Objectif :} Fournir une visualisation géographique intuitive des localités et des bénéficiaires, facilitant la planification des interventions sur le terrain.
+
+\textbf{Technologie utilisée :} L’application intègre une carte interactive développée avec la technologie \textbf{Mapbox}, permettant une expérience fluide et personnalisable, même en mode hors-ligne.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{beneficiarymap.png}
+    \caption{Carte de l'application de gestion des ménages}
+    \label{fig:enter-label}
+\end{figure}
+L’écran \enquote{Liste des Localités} constitue un tableau de bord essentiel pour suivre l’état d’avancement des paiements par zone géographique. Chaque localité regroupe un ensemble de bénéficiaires (ménages) et présente un indicateur de progression.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{localitiesscreen.png}
+  \caption{Écran des localités}
+\end{figure}
+
+\textbf{Éléments affichés par localité :}
+\begin{itemize}
+  \item \textbf{Nom de la localité} (ex. : Agueni ElOula, Bou Talhaya).
+  \item \textbf{Nombre de ménages} associés à la localité.
+  \item \textbf{Montant total prévu pour la localité} et \textbf{montant restant à verser} (en MRU).
+  \item \textbf{Taux de paiement} : représenté sous forme de badge circulaire coloré (rouge = 0\%, vert = 100\%, orange = partiel).
+\end{itemize}
+
+\subsubsection{Description de l'interface de l'application de localisation}
+
+Dans cette sous-sous-section, nous décrivons l'interface de l'application de localisation telle qu'illustrée dans l'image fournie.
+
+je montre une interface utilisateur d'une application mobile affichant une liste de localités comme un exemple de filtrage . En haut de l'écran, il y a une barre de recherche avec le texte "Liste des Localités". Dans la barre de recherche, le texte "Co" est déjà saisi, suggérant que l'utilisateur est en train de rechercher une localité commençant par ces lettres.
+
+Le premier résultat de la recherche est "coubenny (etab)". 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{filtragelocalities.png}
+    \caption{filtrage des localites}
+    \label{fig:enter-label}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{filtragescreen.png}
+    \caption{parametres de filtrage}
+    \label{fig:enter-label}
+\end{figure}
+\textbf{Fonctionnalités de navigation :}
+\begin{itemize}
+  \item Une \textbf{barre de recherche} permet de filtrer les localités par nom.
+  \item Un \textbf{bouton de filtrage avancé} (icône filtre) permet de trier selon le taux de paiement, la région ou d’autres critères.
+  \item Un \textbf{raccourci vers les détails} de chaque localité est disponible via une flèche à droite de chaque carte.
+\end{itemize}
+
+\textbf{Utilité de l’écran :}
+\begin{itemize}
+  \item Permet à l’agent payeur de suivre en temps réel l’état des paiements par localité.
+  \item Facilite la planification des déplacements en priorisant les localités non encore traitées.
+  \item Offre une vision synthétique et opérationnelle sur la couverture du programme.
+\end{itemize}
+
+Cet écran joue un rôle central dans la coordination des opérations de terrain, en donnant une visibilité immédiate sur les zones à fort retard ou déjà finalisées.
+
+\textbf{Fonctionnalités principales :}
+\begin{itemize}
+  \item Affichage des bénéficiaires sous forme de marqueurs géolocalisés
+  \item Affichage en temps réel de la position de l’agent payeur sur la carte
+  \item Possibilité de cliquer sur un point de la carte pour consulter les détails d’un ménage ou d’une localité
+  \item Affichage de la distance entre l’agent et chaque bénéficiaire pour guider la tournée
+  \item Fonction de zoom, de filtrage géographique et de navigation régionale
+\end{itemize}
+
+\subsection{Calcul de Proximité}
+
+\textbf{Principe :} La distance entre l’agent payeur et chaque ménage est calculée automatiquement par l’application à partir des coordonnées GPS respectives.
+
+\textbf{Utilité :}
+\begin{itemize}
+  \item Permet de trier les bénéficiaires selon leur proximité
+  \item Facilite la prise de décision sur le terrain
+  \item Améliore l’efficacité de la distribution des aides ou paiements
+\end{itemize}
+
+\subsection*{Synthèse}
+
+L’intégration de la géolocalisation dans le système permet une gestion dynamique et intelligente des bénéficiaires. Grâce à la carte interactive, au classement par proximité, et aux informations contextualisées, les agents disposent d’un outil de travail efficace, intuitif et centré sur le terrain. Cela représente un atout majeur pour améliorer la rapidité et la qualité du service fourni aux populations cibles.
+
+
+
+Ces fonctionnalités facilitent le travail terrain des agents payeurs et optimisent la distribution des paiements.
+
+\subsection{Méthodes d'Authentification des Paiements}
+
+Pour sécuriser les paiements et garantir l'identité des bénéficiaires, plusieurs méthodes d'authentification innovantes ont été intégrées à l'application mobile développée avec \textbf{React Native}, garantissant ainsi sa compatibilité sur Android .
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{paymentmethodes.png}
+    \caption{Méthodes de paiements disponibles}
+    \label{fig:paymentmethodes}
+\end{figure}
+
+
+\begin{itemize}
+    \item \textbf{Authentification MRZ (Machine Readable Zone)} : 
+    \begin{itemize}
+        \item \textbf{react-native-camera} est utilisée pour capturer en temps réel les documents d’identité (passeports, cartes nationales).
+        \item \textbf{Tesseract.js} permet l’extraction OCR des lignes MRZ à partir des images capturées.
+        \item \textbf{mrz} (bibliothèque JavaScript) est employée pour parser et valider les données extraites.
+    \end{itemize}
+
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{MRZ.png}
+    \caption{MRZ scanning}
+    \label{fig:enter-label}
+    \end{figure}
+    
+    \item \textbf{Scan de QR Code} : 
+    \begin{itemize}
+        \item \textbf{react-native-camera} pour l’accès à la caméra du mobile.
+        \item \textbf{react-native-qrcode-scanner} pour détecter et lire automatiquement les QR codes.
+        \item \textbf{react-navigation} permet de rediriger l'utilisateur selon le résultat du scan (authentification réussie ou rejetée).
+    \end{itemize}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{scanqr.png}
+    \caption{QR Scanning}
+    \label{fig:enter-label}
+\end{figure}
+    \item \textbf{Détection d’Appels} :
+    \begin{itemize}
+        \item Un module natif Android, \texttt{RealCallDetectionModule}, a été développé en Java pour intercepter les événements d’appel.
+        \item Ce module est connecté à l’application React Native via \textbf{DeviceEventEmitter}.
+        \item Il exploite les APIs \textbf{PhoneStateListener} (avant Android 12) et \textbf{TelephonyCallback} (Android 12+).
+        \item Les permissions requises incluent \texttt{READ\_PHONE\_STATE} et \texttt{READ\_CALL\_LOG}.
+        \item Un fichier \texttt{callApiService.ts} gère la communication avec le serveur backend pour journaliser les appels détectés durant les transactions.
+    \end{itemize}
+
+    
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{payauthcall.png}
+    \caption{Déclenchement des paiements}
+    \label{fig:payauthcall}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{calldetection.png}
+    \caption{Détection des appels}
+    \label{fig:calldetection}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\linewidth]{calldone.png}
+    \caption{Confirmation de paiement effectué}
+    \label{fig:calldone}
+\end{figure}
+
+\end{itemize}
+\vspace{0.5em}
+\textbf{Enregistrement des données après paiement :}
+\begin{itemize}
+    \item Les éléments suivants sont enregistrés :
+    \begin{itemize}
+        \item Identité de l’agent,
+        \item Coordonnées GPS,
+        \item Heure de début et de validation du paiement,
+        \item Informations du bénéficiaire.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Fonctionnalité Hors Ligne}
+
+\textbf{Objectif} \\
+Permettre à l'application de fonctionner même sans connexion Internet : authentification, consultation de données, création de paiements, et synchronisation automatique dès le retour du réseau.
+
+\subsubsection{Architecture Générale}
+
+L'application intègre une architecture hybride sophistiquée combinant plusieurs technologies de stockage local pour garantir une fonctionnalité hors ligne complète :
+
+\begin{itemize}
+    \item \textbf{Stockage local hybride} : Utilisation combinée d'\texttt{AsyncStorage} (clé/valeur) et d'une base SQLite locale via \texttt{DatabaseService}, implémenté avec la bibliothèque \texttt{@op-engineering/op-sqlite} pour des performances optimales
+    \item \textbf{Contexte Offline} : Le contexte React \texttt{OfflineContext} gère l'état réseau, la file d'attente de synchronisation et expose des méthodes pour déclencher une synchronisation manuelle
+    \item \textbf{Surveillance réseau} : Le module \texttt{NetworkMonitor} détecte les changements de connectivité grâce à \texttt{@react-native-community/netinfo} et notifie l'application en temps réel
+    \item \textbf{Barres d'état} : Les composants \texttt{OfflineStatusBar} et \texttt{NetworkStatus} affichent l'état réseau et la progression de la synchronisation à l'utilisateur
+\end{itemize}
+
+Le système utilise SQLite comme système de base de données locale principal, garantissant l'intégrité transactionnelle ACID et offrant des performances élevées pour les opérations de lecture/écriture. Cette architecture reproduit fidèlement la structure MongoDB existante avec l'ajout de métadonnées de synchronisation.
+
+\textbf{Authentification Hors Ligne}
+
+Le système d'authentification a été entièrement repensé pour fonctionner de manière transparente en mode déconnecté grâce au service dédié \texttt{OfflineAuthService} :
+
+\begin{itemize}
+    \item À la connexion en ligne, les informations d'authentification et de profil utilisateur sont stockées localement (\texttt{AsyncStorage} et SQLite) avec chiffrement des données sensibles
+    \item Lorsqu'aucun réseau n'est disponible, l'utilisateur peut se connecter avec ses identifiants : la vérification se fait localement via des hash SHA-256 sécurisés
+    \item Gestion complète du logout et du profil utilisateur en mode offline avec maintien des sessions temporaires
+    \item Messages utilisateurs adaptés et contextualisés en cas de tentative hors-ligne
+    \item Support des méthodes d'authentification multiples même en mode déconnecté
+\end{itemize}
+
+Le mécanisme de basculement intelligent tente d'abord une authentification en ligne, puis bascule automatiquement vers le mode hors ligne si nécessaire, garantissant une expérience utilisateur fluide.
+
+\textbf{Paiement et Création de Données Hors Ligne}
+
+La fonctionnalité de paiement continue de fonctionner intégralement en mode hors ligne grâce aux services spécialisés \texttt{OfflinePaymentService} et \texttt{OfflineBridgeService} :
+
+\begin{itemize}
+    \item Les paiements (MRZ, QR, etc.) créés hors ligne sont stockés localement avec un statut "en attente" dans la base SQLite
+    \item Les transactions sont insérées dans la base locale (SQLite) ou, en cas d'échec, dans \texttt{AsyncStorage} comme système de fallback
+    \item Chaque paiement hors ligne reçoit un identifiant unique et une marque "offline\_created" pour traçabilité
+    \item Validation complète des règles métier en local selon les mêmes critères que le système en ligne
+    \item Gestion des bénéficiaires avec ajout, modification et suppression possibles hors ligne
+\end{itemize}
+
+Le système maintient une file d'attente persistante qui conserve tous les paiements en sécurité jusqu'à la reconnexion, avec mécanismes de retry et validation d'intégrité.
+
+\textbf{Synchronisation et File d'Attente}
+
+Le service de synchronisation \texttt{SyncService} implémente un système sophistiqué de gestion des opérations en attente :
+
+\begin{itemize}
+    \item Gère une file d'attente (\texttt{syncQueue}) d'opérations à synchroniser (création, modification, suppression) avec persistance locale
+    \item À chaque reconnexion, la synchronisation tente d'envoyer les opérations en attente vers le serveur selon un processus en deux phases : upload des modifications locales puis download des changements serveur
+    \item Gestion avancée des erreurs avec backoff exponentiel, tentatives automatiques et manuelles, et reporting détaillé du statut de synchronisation
+    \item La configuration (fréquence, taille de batch, etc.) est centralisée dans \texttt{src/config/offline.ts} pour une maintenance facilitée
+    \item Résolution intelligente des conflits avec plusieurs stratégies : Last-Write-Wins, résolution manuelle via interface utilisateur, et fusion automatique des changements non-conflictuels
+\end{itemize}
+
+La synchronisation bidirectionnelle garantit la cohérence des données entre le stockage local et la base MongoDB distante, avec traçabilité complète de toutes les opérations.
+
+\text{Affichage et Expérience Utilisateur}
+
+L'interface utilisateur s'adapte dynamiquement au mode de fonctionnement avec des indicateurs visuels sophistiqués :
+
+\textbf{Indicateurs visuels} :
+\begin{itemize}
+    \item \textbf{OfflineStatusBar} et \texttt{NetworkStatus} affichent en temps réel :
+    \begin{itemize}
+        \item L'état de connectivité de l'application (en ligne/hors ligne)
+        \item Le nombre d'éléments en attente de synchronisation avec compteur dynamique
+        \item Un bouton pour forcer la synchronisation dès que le réseau est disponible
+        \item Indicateurs de progression lors des opérations de synchronisation
+    \end{itemize}
+\end{itemize}
+
+\textbf{Messages utilisateur} :
+\begin{itemize}
+    \item Les erreurs et statuts sont affichés en français, adaptés à chaque contexte d'utilisation
+    \item Messages contextuels comme "Vous êtes hors ligne. Le paiement sera synchronisé quand vous serez en ligne."
+    \item Notifications automatiques des changements d'état de connectivité
+    \item Interface de résolution de conflits intuitive avec aperçu des modifications
+\end{itemize}
+
+\textbf{Cartographie Hors Ligne}
+
+Le composant \texttt{OfflineMapView} étend les capacités cartographiques en mode déconnecté :
+
+\begin{itemize}
+    \item Permet l'affichage de cartes et de marqueurs même sans réseau, en utilisant des tuiles locales mises en cache
+    \item Bascule automatique entre mode online et offline selon la connectivité détectée
+    \item Maintien des fonctionnalités de géolocalisation avec données mises en cache
+    \item Support de la navigation et des points d'intérêt stockés localement
+\end{itemize}
+
+\textbf{Configuration et Personnalisation}
+
+Le fichier \texttt{src/config/offline.ts} centralise tous les paramètres de configuration :
+
+\begin{itemize}
+    \item Intervalle de synchronisation automatique (par défaut : 30 secondes)
+    \item Nombre maximal de tentatives de synchronisation (par défaut : 3)
+    \item Taille des lots de synchronisation pour optimiser les performances réseau
+    \item Paramètres de timeout et de retry avec backoff exponentiel
+\end{itemize}
+
+Cette approche modulaire permet une personnalisation fine du comportement hors ligne selon les besoins spécifiques de déploiement.
+
+\textbf{Monitoring et Diagnostics} :
+\begin{itemize}
+    \item Logs détaillés de toutes les opérations de synchronisation
+    \item Outils de diagnostic intégrés pour le support technique
+\end{itemize}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{offline.png}
+    \caption{Hors Ligne indicateurs}
+    \label{fig:offline}
+\end{figure}
+\subsubsection{Bonnes Pratiques et Limitations}
+
+Cette architecture modulaire et extensible garantit la facilité de maintenance et l'ajout de nouvelles fonctionnalités sans impacter l'existant, tout en maintenant les standards de qualité et de sécurité requis pour une application de paiement mobile professionnelle.
+
+
+%%%%%%%%%%%%%%%%%%%%%% Application Web %%%%%%%%%%%
+\newpage
+\section{Application Web \textit{Portail Paiement Dashboard}}
+
+\noindent
+L’objectif principal de l’application web est de fournir un système digital permettant de créer, gérer, et surtout suivre les opérations de distribution des aides sociales (transferts monétaires ou autres), réalisées par différents organismes, qu’ils soient internes ou externes.
+
+Cette plateforme constitue un complément essentiel à l’application mobile, afin de proposer un système digital unifié, évolutif et sécurisé pour la gestion, la coordination et la supervision des opérations de paiement et de distribution des aides sociales.
+
+Elle vise à garantir une distribution rapide, transparente et responsable des aides, tout en assurant la traçabilité de chaque transaction et la responsabilisation des acteurs impliqués. L’architecture a été pensée pour permettre une gestion centralisée, un suivi en temps réel, ainsi que l’intégration de mécanismes innovants de contrôle et de reporting.
+
+\vspace{0.5cm}
+
+L’application adopte une architecture moderne en trois couches, assurant une séparation claire des responsabilités :
+
+\begin{itemize}
+  \item \textbf{Front-end} : Interface développée avec React, pour une navigation fluide et dynamique.
+  \item \textbf{Back-end} : API RESTful sécurisée via les routes API de \texttt{Next.js}, gérant les données et la logique métier.
+  \item \textbf{Base de données} : Utilisation de deux bases de données \texttt{MongoDB}, une locale et une autre pour Taazour, stockant toutes les collections issues des enquêtes (ménages, membres, géographie, etc.).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm]
+% Définir les styles
+\tikzstyle{layer} = [rectangle, rounded corners, minimum width=8cm, minimum height=1.5cm, text centered, draw=black, fill=blue!10]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+% Couches
+\node (frontend) [layer] {Couche Présentation (Frontend)};
+\node (api) [layer, below of=frontend] {Couche API (Backend)};
+\node (business) [layer, below of=api] {Couche Logique Métier};
+\node (data) [layer, below of=business] {Couche Données (MongoDB)};
+
+% Flèches
+\draw [arrow] (frontend) -- (api);
+\draw [arrow] (api) -- (business);
+\draw [arrow] (business) -- (data);
+\end{tikzpicture}
+\caption{Architecture en couches du système}
+\label{fig:architecture_layers}
+\end{figure}
+
+Les technologies complémentaires incluent :
+
+\begin{itemize}
+  \item \textbf{React 18+} : Bibliothèque UI avec hooks modernes pour la gestion d'état.
+  \item \textbf{Tailwind CSS} : Framework CSS utilitaire pour un design responsive et cohérent.
+  \item \textbf{React Query} : Gestion optimisée du cache et des requêtes asynchrones.
+  \item \textbf{NextAuth.js} : Solution d'authentification sécurisée et extensible.
+\end{itemize}
+
+L'architecture backend repose sur :
+
+\begin{itemize}
+  \item \textbf{Node.js} : Environnement d'exécution JavaScript côté serveur.
+  \item \textbf{API RESTful} : Architecture orientée ressources pour la communication client-serveur.
+  \item \textbf{Middlewares personnalisés} : Gestion de l'authentification, autorisation et validation des données.
+  \item \textbf{Services métier} : Encapsulation de la logique métier complexe.
+\end{itemize}
+
+\subsection{Sécurité et authentification}
+
+\subsubsection{Stratégie de sécurité}
+La sécurité du système repose sur une approche multicouche :
+
+\begin{itemize}
+  \item \textbf{Authentification forte} : Vérification d'identité avec hashage sécurisé des mots de passe
+  \item \textbf{Autorisation basée sur les rôles (RBAC)} : Contrôle d'accès granulaire selon les permissions utilisateur
+  \item \textbf{Sessions sécurisées} : Utilisation de cookies HTTPOnly et tokens JWT
+  \item \textbf{Protection CSRF} : Tokens anti-contrefaçon pour les formulaires sensibles
+  \item \textbf{Validation des données} : Contrôle strict des entrées côté client et serveur
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{weblogin.png}
+    \caption{page login d'application web}
+    \label{fig:enter-label}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\linewidth]{verifyotpweb.png}
+    \caption{verification d'otp en application web}
+    \label{fig:enter-label}
+\end{figure}
+\subsection{Gestion des utilisateurs}
+
+\subsubsection{Informations requises pour la création d'un compte}
+
+La création d'un compte utilisateur nécessite la saisie des informations suivantes :
+
+\begin{itemize}
+    \item \textbf{NNI (Numéro National d'Identification)} : Identifiant unique servant de nom d'utilisateur (username) dans le système
+    \item \textbf{Mot de passe} : Mot de passe temporaire assigné lors de la création, devant être modifié à la première connexion
+    \item \textbf{Nom complet} : Identité complète de l'utilisateur
+    \item \textbf{Numéro de téléphone} : Nécessaire pour l'envoi des codes OTP
+    \item \textbf{Adresse email} : Utilisée pour les notifications et la double authentification
+\end{itemize}
+
+\subsubsection{Système de rôles et d'affiliations}
+
+Le système implémente une gestion granulaire des permissions basée sur les principes suivants :
+
+\begin{itemize}
+    \item \textbf{Attribution obligatoire de rôle} : Chaque utilisateur doit être rattaché à un rôle spécifique définissant ses permissions dans le système.
+    
+    \item \textbf{Affiliations organisationnelles} : Un utilisateur peut être affilié soit à un opérateur de paiement (pour les agents terrain), soit à un organisme bailleur (pour les gestionnaires de programmes), permettant ainsi une segmentation claire des responsabilités.
+\end{itemize}
+
+
+La figure \ref{fig:liste_utilisateurs} montre la liste des utilisateurs avec leurs informations respectives. Chaque utilisateur est identifié par son email, son nom complet, son rôle, son statut (actif ou inactif), et la date de création de son compte. Les actions disponibles pour chaque utilisateur incluent la modification et la suppression.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{userslist.png}
+    \caption{Liste des utilisateurs}
+    \label{fig:liste_utilisateurs}
+\end{figure}
+
+
+La figure \ref{fig:modifier_utilisateur} illustre le formulaire de modification d'un utilisateur. Ce formulaire permet de mettre à jour les informations de contact principales (email ou téléphone), le prénom, le nom, le numéro de national d'identité (NNI), et le rôle de l'utilisateur. Les champs marqués d'un astérisque sont obligatoires.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{usersmodif.png}
+    \caption{Modification d'un utilisateur}
+    \label{fig:modifier_utilisateur}
+\end{figure}
+
+\subsubsection{Gestion des Rôles}
+
+La figure \ref{fig:gestion_roles} présente l'interface de gestion des rôles. Cette interface permet de créer de nouveaux rôles et de visualiser la liste des rôles existants. Les rôles définissent les permissions et les accès des utilisateurs sur la plateforme.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{roles.png}
+    \caption{Gestion des rôles}
+    \label{fig:gestion_roles}
+\end{figure}
+
+\subsubsection{Gestion des permissions}
+Le système implémente une matrice de permissions flexible :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Rôle} & \textbf{Lecture} & \textbf{Écriture} & \textbf{Validation} & \textbf{Administration} \\
+\hline
+Administrateur & ✓ & ✓ & ✓ & ✓ \\
+\hline
+Superviseur & ✓ & ✓ & ✓ & ✗ \\
+\hline
+Opérateur & ✓ & ✓ & ✗ & ✗ \\
+\hline
+Consultant & ✓ & ✗ & ✗ & ✗ \\
+\hline
+\end{tabular}
+\caption{Matrice des permissions par rôle}
+\label{tab:permissions}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{accessrights.png}
+    \caption{Permissions des rôles}
+    \label{fig:permissions_roles}
+\end{figure}
+
+La figure \ref{fig:permissions_roles} montre la matrice des permissions associées à chaque rôle. Les sections incluent les opérations et les utilisateurs. Pour chaque section, les permissions de liste, création, visualisation, et édition peuvent être accordées ou révoquées. Les rôles disponibles incluent super\_admin, admin, manager, validator, observer, et payment.
+
+
+
+Cette interface de gestion des utilisateurs et des rôles permet une administration centralisée et sécurisée, assurant que chaque utilisateur dispose des permissions appropriées pour accomplir ses tâches sur la plateforme.
+
+\subsubsection{Scenarios d'utilisations d'application Web}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Use Case Diagram — Superviseur.png}
+    \caption{Diagramme de cas d'utilisation — Superviseur}
+    \label{fig:usecase-superviseur}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{webflux.png}
+    \caption{diagramme de flux d'utilisation d'application web}
+    \label{fig:enter-label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{validateur.png}
+    \caption{Diagramme de cas d'utilisation — Validateur}
+    \label{fig:usecase-validateur}
+\end{figure}
+
+\subsection{Architecture et gestion centralisée des opérations de paiement}
+
+L'architecture du système de gestion des opérations adopte une approche modulaire et évolutive, privilégiant la séparation des responsabilités et la sécurité des données. Cette conception permet une gestion efficace et sécurisée des opérations de distribution des aides sociales.
+
+\subsubsection{Approche architecturale modulaire}
+
+Le système implémente une architecture API stratifiée qui sépare clairement les préoccupations métier à travers deux ensembles de routes API distinctes :
+
+\begin{itemize}
+    \item \textbf{Couche de gestion générale} : Traite l'ensemble des opérations CRUD avec une approche standardisée, gérant les opérations générales avec validation complète des champs obligatoires
+    \item \textbf{Couche spécialisée paiements} : Dédiée aux opérations complexes intégrant la hiérarchie géographique administrative, optimisée pour la gestion des structures hiérarchiques (Opérations → Wilayas → Moughataas → Communes → Localités → Ménages)
+\end{itemize}
+
+Cette approche modulaire présente plusieurs avantages :
+\begin{itemize}
+    \item \textbf{Maintenabilité accrue} : Chaque module peut être modifié indépendamment sans impact sur les autres composants
+    \item \textbf{Performance optimisée} : Les requêtes sont adaptées au contexte d'utilisation avec mise en cache stratégique (10 minutes pour les hiérarchies complexes)
+    \item \textbf{Évolutivité garantie} : Facilité d'ajout de nouvelles fonctionnalités sans impact sur l'existant grâce à l'architecture découplée
+\end{itemize}
+
+\subsubsection{Stratégie de sécurisation multi-niveaux}
+
+Le système adopte une approche de sécurité en profondeur avec une chaîne de middlewares successifs :
+
+\begin{itemize}
+    \item \textbf{Authentification robuste} : Vérification systématique de l'identité utilisateur avec gestion des sessions sécurisées
+    \item \textbf{Gestion des connexions} : Établissement sécurisé et optimisé des accès aux deux bases de données: \textbf{Principale (test2)} et \textbf{Taazour (Ciblage)} pour les bénéficiaires avec pattern de connexion standardisé et gestion des erreurs
+    \item \textbf{Contrôle granulaire des permissions} : Validation contextuelle des droits selon les rôles et types d'actions (GET, POST, PUT, PATCH) avec middleware personnalisé
+\end{itemize}
+
+Cette approche multicouche garantit une protection complète contre les accès non autorisés tout en maintenant une expérience utilisateur fluide. Le système inclut également un mode développement avec bypass d'authentification pour faciliter les phases de debugging.
+
+\subsubsection{Gestion intelligente des données}
+
+Une innovation technique majeure réside dans l'approche adaptative de gestion des identifiants MongoDB :
+
+\begin{itemize}
+    \item \textbf{Compatibilité multi-format} : Support automatique des formats string, ObjectId natif et format \texttt{\$oid}
+    \item \textbf{Récupération intelligente} : Tentatives multiples de recherche avec différents formats d'ID en cas d'échec initial
+    \item \textbf{Conversion contextuelle} : Transformation automatique des données (ObjectId, Date) selon le contexte d'utilisation avec préservation du format de document original
+\end{itemize}
+
+Cette flexibilité technique assure une robustesse exceptionnelle du système face aux variations de format de données et facilite l'intégration avec des sources de données hétérogènes.
+
+\subsection{Interface optimisée de consultation des opérations}
+
+\subsubsection{Conception centrée utilisateur}
+
+L'interface de consultation privilégie une approche user-centric, offrant une vue d'ensemble claire et actionnable des opérations de paiement avec récupération optimisée des données.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Image_operations_list.png}
+    \caption{Interface principale de consultation des opérations}
+    \label{fig:operations_list}
+\end{figure}
+
+\textbf{Principes de conception appliqués :}
+\begin{itemize}
+    \item \textbf{Clarté informationnelle} : Présentation hiérarchisée des données essentielles avec affichage sous forme de tableau optimisé
+    \item \textbf{Feedback visuel immédiat} : Codes couleurs intuitifs pour les statuts d'opération
+    \item \textbf{Actions contextuelles} : Boutons d'action positionnés selon l'importance des tâches
+    \item \textbf{Navigation intuitive} : Outils de filtrage et recherche intégrés naturellement avec options de tri avancées
+\end{itemize}
+
+\subsubsection{Optimisation des performances d'affichage}
+
+L'approche de développement privilégie l'efficacité et la réactivité avec plusieurs stratégies techniques :
+
+\begin{itemize}
+    \item \textbf{Chargement adaptatif} : Récupération des données selon les besoins réels avec option de mise à jour conditionnelle du nombre de bénéficiaires
+    \item \textbf{Pagination intelligente} : Gestion optimisée des grandes collections de données avec chargement différé
+    \item \textbf{Mise en cache stratégique} : Réduction des temps de réponse grâce à une gestion intelligente du cache avec invalidation automatique
+    \item \textbf{Agrégation optimisée} : Utilisation de requêtes complexes optimisées pour les structures hiérarchiques
+\end{itemize}
+
+Cette stratégie d'optimisation garantit une expérience utilisateur fluide même avec de larges volumes de données, tout en minimisant la charge sur les serveurs de base de données.
+
+\subsection{Processus sécurisé de création et modification des opérations}
+
+\textbf{Modélisation d'une opération:}
+Dans le système, une opération est modélisée par un schéma TypeScript/MongoDB comportant les propriétés suivantes :
+
+\begin{itemize}
+    \item \textbf{Titre de l'opération} : nom unique et descriptif validé lors de la création
+    \item \textbf{Type de l'opération} : \emph{Cash transfert} ou \emph{aide sociale}
+    \item \textbf{Nombre de personnes payables par ménage} : généralement une, ou deux pour certains programmes (ex. TEKAVOUL)
+    \item \textbf{Dates de lancement et de fin prévues} : pour planifier et contrôler la période de l'opération avec conversion automatique en objets Date
+    \item \textbf{Opérateurs de paiement rattachés} (optionnel) : institutions ou partenaires chargés de l'exécution
+    \item \textbf{Utilisateur bailleur} : entité ou personne finançant l'opération avec mise à jour automatique des collections associées
+    \item \textbf{Moyens d'authentification de paiement} : options activées pour sécuriser les transactions
+    \item \textbf{Restriction géographique} : activation/désactivation de la limitation par localisation
+    \item \textbf{Utilisateur gestionnaire} : responsable de la création, de l'import des listes et du suivi
+    \item \textbf{Utilisateur validateur} : chargé de valider les actions sensibles (démarrage, clôture, etc.)
+    \item \textbf{Observateurs} : utilisateurs ayant accès en lecture et recevant des notifications par mail
+\end{itemize}
+
+\subsubsection{Approche de protection des données critiques}
+
+Le système adopte une philosophie de protection proactive des opérations en cours. Cette approche prévient les modifications accidentelles susceptibles de compromettre l'intégrité des distributions en cours.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Image_operation_locked.png}
+    \caption{Mécanisme de protection des opérations critiques}
+    \label{fig:operation_locked}
+\end{figure}
+
+\textbf{Stratégie de protection implémentée :}
+\begin{itemize}
+    \item \textbf{Verrouillage intelligent} : Les opérations actives sont automatiquement protégées contre les modifications avec validation des statuts autorisés
+    \item \textbf{Workflow de déverrouillage} : Processus structuré utilisant des mises à jour partielles (PATCH) pour autoriser les modifications nécessaires
+    \item \textbf{Validation hiérarchique} : Intervention d'utilisateurs habilités pour les actions sensibles avec vérification des permissions selon le type d'action
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Image_status_options.png}
+    \caption{Interface de gestion des statuts d'opération}
+    \label{fig:status_change}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Image_status_changed.png}
+    \includegraphics[width=0.6\textwidth]{Image_new_operation_status.png}
+    \caption{MAJ du statut d'opération}
+    \label{fig:status_changed}
+\end{figure}
+
+Cette approche équilibre parfaitement sécurité des données et flexibilité opérationnelle, avec mise à jour automatique du timestamp \texttt{updatedAt} pour la traçabilité.
+
+\subsubsection{Interface adaptative de modification}
+
+L'interface de modification adopte une approche progressive et contextuelle, s'adaptant aux besoins spécifiques de chaque type d'opération. Le système récupère automatiquement les détails existants et affiche un formulaire pré-rempli avec les valeurs actuelles.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Image_edit_operation.png}
+    \caption{Interface complète de modification d'opération}
+    \label{fig:edit_operation}
+\end{figure}
+
+\textbf{Approche de conception adoptée :}
+\begin{itemize}
+    \item \textbf{Organisation logique} : Regroupement des champs selon leur fonction métier avec validation des champs requis
+    \item \textbf{Validation en temps réel} : Contrôle immédiat de la cohérence des données saisies avec préservation du format de document original
+    \item \textbf{Configuration flexible} : Adaptation de l'interface selon le type d'opération avec gestion des conversions de types de données
+    \item \textbf{Workflow guidé} : Assistance contextuelle pour les configurations complexes avec mise à jour des collections associées (programmes, donneurs)
+\end{itemize}
+
+\subsubsection{Processus optimisé de création}
+
+La création d'opérations suit une méthodologie structurée garantissant la qualité et la complétude des données. Le formulaire collecte tous les éléments nécessaires (titre, type, dates, méthodes d'authentification) avec validation côté client et serveur.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{Image_create_operation.png}
+    \caption{Interface guidée de création d'opération}
+    \label{fig:create_operation}
+\end{figure}
+
+\textbf{Méthodologie de création implémentée :}
+\begin{enumerate}
+    \item \textbf{Validation progressive} : Contrôle de cohérence à chaque étape avec validation des champs obligatoires (titre, program\_id)
+    \item \textbf{Configuration assistée} : Suggestions automatiques basées sur les bonnes pratiques avec conversions appropriées d'ObjectId
+    \item \textbf{Attribution intelligente} : Proposition automatique des acteurs selon les rôles disponibles
+    \item \textbf{Vérification finale} : Contrôle global de cohérence avant validation avec conversion des dates en objets Date
+    \item \textbf{Intégration transparente} : Mise à jour automatique de la base de données et ajout de l'opération au programme correspondant
+\end{enumerate}
+
+\subsubsection{Stratégie de mise à jour différenciée}
+
+Le système adopte une approche sophistiquée de gestion des mises à jour, optimisant les performances selon le type de modification avec deux mécanismes distincts :
+
+\begin{itemize}
+    \item \textbf{Mises à jour complètes (PUT)} : Remplacement global avec préservation de l'intégrité des données et validation complète des champs
+    \item \textbf{Mises à jour ciblées (PATCH)} : Modifications spécifiques (statut, nombre de bénéficiaires) avec validation contextuelle des valeurs
+\end{itemize}
+
+Cette approche différenciée optimise les performances tout en maintenant la cohérence des données :
+\begin{itemize}
+    \item \textbf{Traçabilité automatique} : Enregistrement systématique des modifications avec mise à jour du timestamp \texttt{updatedAt}
+    \item \textbf{Validation contextuelle} : Contrôles adaptés selon le type de changement avec gestion des ID sous différents formats
+    \item \textbf{Synchronisation intelligente} : Mise à jour optimisée des systèmes dépendants avec validation des connexions avant toute opération
+\end{itemize}
+
+
+\subsection{Navigation hiérarchique pour le suivi des paiements}
+
+Le système de suivi des paiements implémente une approche de navigation drill-down qui permet aux utilisateurs d'explorer les données de paiement selon une hiérarchie géographique structurée. Cette fonctionnalité constitue l'un des piliers de l'interface web administrative, offrant une vision claire et détaillée de la progression des opérations de paiement à travers tous les niveaux administratifs du territoire mauritanien.
+
+\subsubsection{Structure des niveaux géographiques}
+
+La navigation s'articule autour d'une hiérarchie géographique administrative respectant l'organisation territoriale mauritanienne :
+
+\begin{enumerate}
+    \item \textbf{Opérations} : Niveau racine représentant les programmes de paiement
+    \item \textbf{Wilayas} : Divisions administratives de premier niveau
+    \item \textbf{Moughataas} : Subdivisions départementales
+    \item \textbf{Communes} : Collectivités territoriales locales
+    \item \textbf{Localités} : Villages et zones habitées spécifiques
+    \item \textbf{Bénéficiaires} : Ménages individuels destinataires des paiements
+\end{enumerate}
+
+\subsubsection{Implémentation de la navigation drill-down}
+
+\textbf{Niveau racine : Vue d'ensemble de l'opération}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{niveau_wilayas.png}
+    \caption{Interface principale du programme TEKAVOUL - Janvier 2024}
+    \label{fig:tekavoul_overview}
+\end{figure}
+
+L'interface de niveau racine présente une vue synthétique de l'opération de paiement. Cette implémentation privilégie la clarté avec :
+
+\begin{itemize}
+    \item \textbf{Informations générales} : Programme TEKAVOUL, type de transfert (Cash Transfer), statut actif
+
+    \item \textbf{Indicateur de progression visuel} : Barre de progression offrant une compréhension immédiate de l'avancement
+    \item \textbf{Navigation contextuelle} : Breadcrumb "Retour à la liste" pour la navigation ascendante
+\end{itemize}
+
+\textbf{Justification technique} : Cette vue agrégée permet aux administrateurs de saisir rapidement l'état global de l'opération avant d'approfondir l'analyse par zone géographique.
+
+\textbf{Niveau Wilayas : Répartition régionale}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{wilaya_detail.png}
+    \caption{Détail de la Wilaya Hodh El Gharbi avec ses Moughataas}
+    \label{fig:wilayas_detail}
+\end{figure}
+
+
+La navigation vers le niveau Wilayas révèle la décomposition géographique avec :
+
+\begin{itemize}
+    \item \textbf{Tableau de suivi détaillé} : Colonnes structurées (Moughataas, Ménages payés, Montant payés, Progression, Actions)
+    \item \textbf{Données quantitatives} : 
+
+    \item \textbf{Indicateurs visuels} : Barres de progression colorées reflétant le taux d'achèvement
+    \item \textbf{Actions contextuelles} : Boutons "Détails" pour navigation descendante
+\end{itemize}
+
+\textbf{Justification de l'implémentation} : Cette structure tabulaire permet une comparaison rapide des performances entre Moughataas et facilite l'identification des zones nécessitant une attention particulière.
+
+\textbf{Niveau Moughataas : Subdivision départementale}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{image.png}
+    \caption{Vue détaillée de la Moughataa Aïoun El Atrouss et ses communes}
+    \label{fig:moughataas_detail}
+\end{figure}
+
+
+L'interface au niveau Moughataa maintient la cohérence visuelle tout en adaptant le contenu :
+
+\begin{itemize}
+    \item \textbf{Informations contextuelles} : 6 ménages, montant de 18 806 MRU, progression 67\%
+    \item \textbf{Décomposition par communes} :
+    \begin{itemize}
+        \item Aïoun El Atrouss : 1/1 ménage (100\%)
+        \item Doueirare : 0/1 ménage (0\%)
+        \item Oum Lahyadh : 3/4 ménages (75\%)
+    \end{itemize}
+    \item \textbf{Navigation breadcrumb enrichie} : Home > Paiements > Détails > Wilayas > Wilaya > Moughataas > Aïoun El Atrouss
+\end{itemize}
+
+\textbf{Choix d'implémentation} : La répétition du nom de la localité (Aïoun El Atrouss) comme commune principale reflète la structure administrative réelle mauritanienne où le chef-lieu porte souvent le même nom que la circonscription.
+
+\textbf{Niveau Communes : Collectivités locales}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{commune_details.png}
+    \caption{Répartition par localités dans la commune Oum Lahyadh}
+    \label{fig:communes_detail}
+\end{figure}
+
+
+Ce niveau révèle la granularité locale avec :
+
+\begin{itemize}
+    \item \textbf{Navigation approfondie} : Breadcrumb complet jusqu'au niveau communal
+\end{itemize}
+
+\textbf{Implémentation justifiée} : Cette granularité permet d'identifier précisément les localités où les paiements rencontrent des difficultés, essentiel pour les interventions terrain.
+
+\textbf{Niveau Localités : Vue détaillée des bénéficiaires}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{localites_detail.png}
+    \caption{Liste des bénéficiaires de la localité Elmelzem}
+    \label{fig:localites_detail}
+\end{figure}
+\subsubsection{Consultation des détails d'un ménage}
+
+Une fois qu'un ménage est sélectionné dans la liste, l'utilisateur peut consulter l'ensemble de ses informations détaillées via une interface dédiée. Cette fonctionnalité offre une vue complète et structurée de toutes les données associées au ménage.
+
+\textbf{Informations principales du ménage}
+
+L'interface de détails présente les informations fondamentales du ménage de manière organisée :
+
+\begin{itemize}
+    \item \textbf{Identifiant unique} : Chaque ménage dispose d'un identifiant système unique (format alphanumérique) permettant sa traçabilité dans la base de données
+    \item \textbf{Période de distribution} : Indication de la campagne de distribution concernée (ex: "January 2024 Tekavoul Cash Distribution")
+    \item \textbf{Localisation} : Emplacement géographique précis du ménage avec coordonnées GPS
+    \item \textbf{Montant alloué} : Somme totale accordée au ménage pour la période considérée
+\end{itemize}
+
+\textbf{Informations sur le bénéficiaire}
+
+Le système affiche les données complètes du chef de ménage ou représentant :
+
+\begin{itemize}
+    \item Nom complet du récipiendaire principal
+    \item Numéro national d'identité (NNI) 
+    \item Coordonnées téléphoniques
+    \item Statut dans le système (bénéficiaire, récipiendaire)
+\end{itemize}
+
+\textbf{Données de supervision et suivi}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{menages_detail.png}
+    \caption{details du menages}
+    \label{fig:menage detail}
+\end{figure}
+L'interface inclut également les informations de contrôle et de traçabilité :
+
+\begin{itemize}
+    \item \textbf{Superviseur assigné} : Agent responsable du suivi du ménage
+    \item \textbf{Géolocalisation} : Coordonnées GPS précises de l'habitation
+    \item \textbf{Agent payeur} : Personne chargée de l'exécution du paiement
+    \item \textbf{Horodatage} : Dates et heures de paiement et de synchronisation
+    \item \textbf{Modalités de paiement} : Méthodes utilisées (PIN,QR, PhoneCall)
+    \item \textbf{Identifiant d'appareil} : Référence du dispositif mobile utilisé pour la transaction
+\end{itemize}
+
+Cette vue détaillée permet aux administrateurs et superviseurs d'avoir une vision complète du statut et de l'historique de chaque ménage, facilitant ainsi le suivi, le contrôle qualité et la résolution d'éventuels problèmes.
+
+\textbf{Choix technique} : L'affichage des données personnelles (NNI, téléphone) au niveau le plus bas respecte les principes de confidentialité tout en fournissant les informations nécessaires aux opérateurs terrain.
+
+\subsubsection{Architecture technique de la navigation}
+
+\textbf{Modèle de données hiérarchique}
+
+L'implémentation repose sur une structure de données arborescente où chaque niveau maintient :
+
+\begin{itemize}
+    \item \textbf{Relations parent-enfant} : Liens bidirectionnels pour navigation ascendante/descendante
+    \item \textbf{Agrégation de métriques} : Calculs automatiques des totaux et pourcentages
+    \item \textbf{États de synchronisation} : Mise à jour temps réel des progressions
+\end{itemize}
+
+\textbf{Interface utilisateur adaptative}
+
+\textbf{Breadcrumb intelligent} : La navigation contextuelle s'enrichit progressivement, permettant un retour rapide à tout niveau supérieur.
+
+\textbf{Cohérence visuelle} : Maintien des codes couleurs (vert pour progression) et de la structure tabulaire à tous les niveaux.
+
+\textbf{Responsive design} : Adaptation automatique selon la densité d'information à chaque niveau.
+
+\subsubsection{Bénéfices de cette approche}
+
+\textbf{Pour les administrateurs centraux}
+\begin{itemize}
+    \item Vision globale immédiate des opérations
+    \item Identification rapide des zones problématiques
+    \item Suivi en temps réel des progressions
+\end{itemize}
+
+\textbf{Pour les opérateurs terrain}
+\begin{itemize}
+    \item Accès direct aux données de leur zone d'intervention
+    \item Informations détaillées pour contact des bénéficiaires
+    \item Statuts précis pour planification des interventions
+\end{itemize}
+
+\textbf{Pour le système}
+\begin{itemize}
+    \item Optimisation des requêtes par niveau hiérarchique
+    \item Chargement progressif des données (lazy loading)
+    \item Réduction de la complexité cognitive de l'interface
+\end{itemize}
+
+Cette architecture de navigation hiérarchique constitue ainsi un élément central du système de gestion des paiements sociaux, alliant efficacité technique et utilisabilité pour tous les acteurs du processus de distribution.
+\subsubsection{Fonctionnalités implémentées}
+
+Le système offre les fonctionnalités suivantes à chaque niveau de navigation :
+
+\begin{itemize}
+    \item \textbf{Statistiques dynamiques} : Affichage en temps réel des indicateurs clés tels que :
+    \begin{itemize}
+        \item Nombre de ménages payés et restants
+        \item Montants versés et soldes disponibles
+        \item Taux de progression des opérations
+        \item Indicateurs de performance par zone géographique
+    \end{itemize}
+    
+    \item \textbf{Navigation intuitive} : 
+    \begin{itemize}
+        \item Système de liens interactifs pour l'exploration des sous-niveaux
+        \item Fil d'Ariane (breadcrumbs) permettant la navigation ascendante
+        \item Interface responsive adaptée aux différents types d'écrans
+    \end{itemize}
+    
+    \item \textbf{Chargement optimisé des données} :
+    \begin{itemize}
+        \item Requêtes asynchrones via React Query pour une expérience fluide
+        \item API dédiées pour chaque niveau géographique
+        \item Pagination intelligente pour les grandes listes de bénéficiaires
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Optimisations techniques}
+
+Plusieurs stratégies d'optimisation ont été mises en place pour garantir les performances du système :
+
+\begin{itemize}
+    \item \textbf{Gestion intelligente du cache} :
+    \begin{itemize}
+        \item Mise en cache automatique des requêtes fréquentes
+        \item Évitement des requêtes redondantes lors de la navigation
+        \item Invalidation sélective du cache lors des mises à jour
+    \end{itemize}
+    
+    \item \textbf{Robustesse en mode déconnecté} :
+    \begin{itemize}
+        \item Fallback automatique sur des données mockées en cas d'échec API
+        \item Notifications utilisateur des problèmes de connectivité
+        \item Synchronisation automatique lors du retour de la connexion
+    \end{itemize}
+    
+    \item \textbf{Optimisation des requêtes base de données} :
+    \begin{itemize}
+        \item Requêtes SQL optimisées avec jointures appropriées
+        \item Index sur les champs géographiques critiques
+        \item Agrégation côté serveur pour les statistiques
+    \end{itemize}
+\end{itemize}
+
+
+\subsubsection{Vue d'ensemble du système}
+
+La navigation drill-down s'articule autour des principes suivants :
+
+\begin{itemize}
+    \item \textbf{Parcours hiérarchique} : Navigation séquentielle à travers les niveaux administratifs (Opérations → Wilayas → Moughataas → Communes → Localités → Bénéficiaires)
+    
+    \item \textbf{Statistiques dynamiques} : Affichage automatique des indicateurs de performance à chaque niveau de navigation
+    
+    \item \textbf{Navigation bidirectionnelle} : Possibilité de naviguer vers les sous-niveaux via des liens interactifs ou de remonter via le système de breadcrumbs
+    
+    \item \textbf{Chargement optimisé} : Utilisation de React Query pour le chargement asynchrone des données avec mise en cache intelligente
+    
+    \item \textbf{Mode dégradé} : Fallback automatique sur des données mockées en cas de défaillance de l'API, garantissant la continuité de service
+\end{itemize}
+
+
+\subsection{Gestion optimisée des bénéficiaires}
+
+La plateforme permet une gestion complète et optimisée des ménages bénéficiaires à travers une interface centralisée, dotée de multiples fonctionnalités (voir Figures~\ref{fig:liste_beneficiaires} et~\ref{fig:ajout_beneficiaires}).
+
+\begin{itemize}
+  \item \textbf{CRUD des bénéficiaires} : création, consultation, mise à jour et archivage d’une liste de ménages bénéficiaires.
+  \item \textbf{Archivage} : une fois validée, une liste ne peut plus être supprimée mais seulement archivée.
+  \item \textbf{Association à un opérateur de paiement} : chaque liste peut être liée à un agent ou opérateur de paiement pour l'exécution des transferts.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{listbeneficiaries.png}
+    \caption{Liste des bénéficiaires avec leurs statuts de paiement}
+    \label{fig:liste_beneficiaires}
+\end{figure}
+
+\subsubsection{Importation de bénéficiaires}
+
+L’ajout de bénéficiaires peut être effectué de manière individuelle ou en masse via des fichiers Excel, CSV ou JSON. L’interface d’importation permet de :
+
+\begin{itemize}
+  \item Sélectionner une opération de paiement spécifique.
+  \item Choisir un fichier contenant les colonnes \texttt{NNI} (identifiant national) et \texttt{Montant}.
+  \item Importer en toute sécurité les données des bénéficiaires.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{beneficiryimport.png}
+    \caption{Interface d’importation des bénéficiaires depuis un fichier Excel}
+    \label{fig:ajout_beneficiaires}
+\end{figure}
+
+\subsubsection{Contrôle de cohérence et validation}
+
+Avant validation d’une liste de bénéficiaires, l’application effectue automatiquement plusieurs vérifications d’intégrité :
+
+\begin{itemize}
+  \item Détection des doublons.
+  \item Vérification de l'existence des champs obligatoires.
+  \item Génération d’un rapport d’erreurs détaillé à destination du validateur.
+\end{itemize}
+\begin{figure}
+    \centering[H]
+    \includegraphics[width=0.75\linewidth]{excel.png}
+    \caption{fichier excel contenant les beneficiares}
+    \label{fig:enter-label}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{validate_beneficiary.png}
+    \caption{validation des beneficiares}
+    \label{fig:beneficiary_validaate}
+\end{figure}
+\subsection{Gestion des programmes d'intervention sociale}
+
+La plateforme permet la gestion centralisée des différents programmes d'intervention sociale à travers une interface intuitive et fonctionnelle (voir Figure~\ref{fig:ajout_programme}). Cette interface offre deux fonctionnalités principales :
+
+\begin{itemize}
+  \item \textbf{Affichage de la liste des programmes} existants, avec la possibilité de visualiser les détails ou de modifier les informations associées.
+  \item \textbf{Ajout d’un nouveau programme}, à travers un formulaire simple contenant les champs \textit{Nom du programme} et \textit{Description}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.05\textwidth]{program.png}
+    \caption{Interface de gestion et création des programmes}
+    \label{fig:ajout_programme}
+\end{figure}
+
+\subsubsection*{Exemples de programmes enregistrés}
+\begin{itemize}
+  \item \textbf{TEKAVOUL} : Programme national de transfert social ciblant les ménages défavorisés depuis 2015, basé sur le Registre Social.
+  \item \textbf{ALBARKA} : Programme de promotion de l’inclusion économique.
+  \item \textbf{CHEYLA} : Programme de développement de l’accès aux services de base.
+  \item \textbf{DARI} : Programme de développement de logements sociaux.
+  \item \textbf{PAM (Programme Alimentaire Mondial)} : Organisme international utilisant le Registre Social pour ses opérations d’assistance.
+\end{itemize}
+
+\subsubsection*{Utilisation du Registre Social}
+Au fil des années, l’usage du Registre Social s’est étendu à de nombreux acteurs, notamment :
+\begin{itemize}
+  \item Les programmes de TAAZOUR : \textit{ALBARKA, CHEYLA, DARI, TEKAVOUL}.
+  \item Les partenaires internationaux : \textit{PAM, UNICEF, UNHCR}.
+\end{itemize}
+
+\subsubsection*{Rôles des utilisateurs bailleurs}
+Les utilisateurs bailleurs, tels que les organismes internationaux, disposent d’un accès étendu au système, incluant :
+\begin{itemize}
+  \item \textbf{CRUD des responsables} (ajout, modification, suppression, consultation).
+  \item \textbf{CRUD des superviseurs}.
+  \item \textbf{Suivi des opérations} avec options d’export et visualisation détaillée.
+  \item \textbf{Accès aux reportings} liés à leurs activités.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{bailleurs.png}
+    \caption{Utilisateurs bailleurs }
+    \label{fig:enter-label}
+\end{figure}
+Chaque utilisateur bailleur est identifié par des attributs comme le nom, l'email, le contact, le site web, le numéro de convention avec TAAZOUR ou la DGRSSI, ainsi que son statut d’activation.
+
+
+\subsection{Gestion des Opérateurs de Paiement}
+
+La gestion des opérateurs de paiement constitue un module central de la plateforme, permettant l'administration complète des entités financières chargées de la distribution des paiements.
+
+\subsubsection{Définition et Propriétés des Opérateurs}
+
+Un opérateur de paiement est une entité, généralement un établissement financier, à qui la distribution de cash est déléguée. Chaque opérateur dispose des propriétés suivantes :
+
+\begin{itemize}
+    \item \textbf{Nom} : Dénomination officielle de l'opérateur
+    \item \textbf{Email} : Adresse électronique de contact
+    \item \textbf{Contact} : Informations de contact (téléphone, adresse)
+    \item \textbf{Site web} : URL du site officiel de l'opérateur
+    \item \textbf{Wilayas} : Zones géographiques d'intervention
+    \item \textbf{Numéro de contrat} : Référence du contrat avec TAAZOUR, DGRSSI ou l'utilisateur bailleur
+    \item \textbf{Statut} : Activé ou désactivé
+\end{itemize}
+
+\subsubsection{Interface de Gestion}
+
+L'interface de gestion des opérateurs de paiement a été conçue pour offrir une vue d'ensemble claire et des fonctionnalités complètes d'administration.
+
+\textbf{Liste des Opérateurs}
+
+La Figure~\ref{fig:operators_list} présente l'interface principale de gestion des opérateurs de paiement. Cette vue tabulaire affiche les informations essentielles de chaque opérateur :
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{operators_list.png}
+    \caption{Interface de liste des opérateurs de paiement}
+    \label{fig:operators_list}
+\end{figure}
+
+L'interface comprend :
+\begin{itemize}
+    \item Un système de filtrage et de recherche pour localiser rapidement les opérateurs
+    \item L'affichage du nom, des wilayas d'intervention et des actions disponibles
+    \item Des boutons d'action pour consulter les détails et modifier les informations
+    \item Une pagination pour gérer efficacement de grandes listes d'opérateurs
+\end{itemize}
+
+\textbf{Création d'Opérateurs}
+
+La Figure~\ref{fig:add_operator} illustre le formulaire de création d'un nouvel opérateur de paiement.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\textwidth]{add-operator-form.png}
+    \caption{Formulaire d'ajout d'un opérateur de paiement}
+    \label{fig:add_operator}
+\end{figure}
+
+Le formulaire permet la saisie complète des informations requises :
+\begin{itemize}
+    \item \textbf{Nom} : Champ obligatoire pour l'identification de l'opérateur
+    \item \textbf{Wilayas} : Sélection multiple des zones géographiques d'intervention
+    \item \textbf{Email} : Adresse de contact électronique
+    \item \textbf{Contact} : Informations de contact détaillées
+    \item \textbf{Site web} : URL optionnelle du site officiel
+\end{itemize}
+
+\subsubsection{Fonctionnalités Avancées}
+
+Le module de gestion des opérateurs de paiement intègre plusieurs fonctionnalités avancées :
+
+\textbf{CRUD Complet}
+Le système implémente toutes les opérations CRUD (Create, Read, Update, Delete) pour :
+\begin{itemize}
+    \item Les opérateurs de paiement eux-mêmes
+    \item Les responsables associés à chaque opérateur
+    \item Les superviseurs chargés du contrôle des opérations
+\end{itemize}
+
+\textbf{Suivi des Opérations}
+Chaque opérateur bénéficie d'un suivi détaillé de ses opérations avec :
+\begin{itemize}
+    \item Une liste complète des opérations effectuées
+    \item Des fonctionnalités d'export pour l'analyse externe
+    \item Des détails complets sur chaque transaction
+\end{itemize}
+
+\textbf{Reporting Intégré}
+Le système propose un accès direct aux reportings relatifs aux opérations de chaque opérateur, permettant :
+\begin{itemize}
+    \item Le suivi des performances
+    \item L'analyse des volumes de transaction
+    \item Le contrôle de la conformité des opérations
+\end{itemize}
+
+\subsubsection{Intégration avec les Listes de Bénéficiaires}
+
+Un aspect crucial de cette gestion est la possibilité de rattacher un utilisateur à un opérateur de paiement spécifique. Cette fonctionnalité permet :
+\begin{itemize}
+    \item L'association des listes de ménages bénéficiaires à des opérateurs spécifiques
+    \item La gestion territorialisée des paiements selon les wilayas d'intervention
+    \item Le contrôle des accès et des responsabilités par zone géographique
+\end{itemize}
+
+Cette architecture garantit une traçabilité complète des opérations et une répartition efficace des responsabilités entre les différents acteurs du système de paiement.
+
+\subsection{Déploiement de l'application sur Vercel}
+
+Pour rendre l'application accessible publiquement, nous avons choisi de la déployer sur la plateforme \textbf{Vercel}, un service de déploiement cloud optimisé pour les applications front-end développées avec des frameworks modernes tels que \textit{React}, \textit{Next.js}, ou \textit{Vue.js}.
+
+\subsubsection{Étapes du déploiement :}
+\begin{enumerate}
+    \item \textbf{Préparation du projet} : Nous avons vérifié que le projet était prêt pour la production. Cela inclut la configuration du fichier \texttt{.env} pour les variables d’environnement, la suppression des logs inutiles et l’optimisation des dépendances.
+    
+    \item \textbf{Création du dépôt Git} : Le code source a été versionné via \textbf{Git}. Cela permet à Vercel de suivre automatiquement les mises à jour du code.
+    
+    \item \textbf{Connexion à Vercel} : Nous avons créé un compte sur \url{https://vercel.com} et connecté notre dépôt GitHub à Vercel.
+    
+    \item \textbf{Configuration du projet} : Nous avons sélectionné le dépôt à déployer, puis choisi le framework (dans notre cas, \texttt{React} ou \texttt{Next.js}). Vercel a automatiquement détecté les scripts de build comme \texttt{npm run build} et la commande de démarrage.
+    
+    \item \textbf{Déploiement automatique} : À chaque push sur la branche principale (\texttt{main}), Vercel déclenche automatiquement un processus de déploiement. Une URL publique est générée pour chaque version déployée.
+    
+\end{enumerate}
+
+\subsubsection{Avantages de Vercel :}
+\begin{itemize}
+    \item Déploiement rapide sans configuration serveur complexe.
+    \item Intégration continue via Git.
+    \item Gestion automatique des versions et prévisualisation des pull requests.
+    \item Hébergement global via un CDN performant.
+\end{itemize}
+
+\paragraph{Résultat :} L'application est désormais accessible à l'adresse suivante : \url{https://portail-paiment.vercel.app/} . Les mises à jour sont instantanément reflétées après chaque commit sur le dépôt source.
+
+\subsection{Performance et optimisation}
+
+\subsubsection{Stratégies d'optimisation}
+Plusieurs techniques sont employées pour garantir les performances :
+
+\begin{itemize}
+  \item \textbf{Cache applicatif} : Mise en cache des requêtes coûteuses avec React Query
+  \item \textbf{Pagination} : Chargement par pages pour les grandes collections de données
+  \item \textbf{Compression des réponses} : Optimisation du transfert de données
+  \item \textbf{Lazy loading} : Chargement différé des composants et données non critiques
+\end{itemize}
+
+\subsubsection{Monitoring et observabilité}
+Le système intègre des mécanismes de surveillance :
+
+\begin{itemize}
+  \item \textbf{Logging structuré} : Enregistrement des actions utilisateur et erreurs système
+  \item \textbf{Métriques de performance} : Suivi des temps de réponse et utilisation des ressources
+\end{itemize}
+
+\subsection{Évolutivité et maintenance}
+
+L'organisation modulaire facilite la maintenance et l'évolution :
+
+\begin{itemize}
+  \item \textbf{Composants réutilisables} : Bibliothèque de composants UI standardisés
+  \item \textbf{Services découplés} : Logique métier indépendante de la présentation
+  \item \textbf{Configuration externalisée} : Paramètres d'environnement et constantes métier
+\end{itemize}
+
+
+
+\subsection{Conclusion}
+
+L'architecture du \textit{Portail Paiement Dashboard} répond aux exigences d'un système d'information moderne : performance, sécurité, évolutivité et maintenabilité. Les choix technologiques privilégient des solutions éprouvées et largement adoptées, garantissant la pérennité du système.
+
+La structure modulaire et la séparation claire des responsabilités facilitent la maintenance et l'ajout de nouvelles fonctionnalités. La navigation hiérarchique drill-down offre une expérience utilisateur intuitive pour l'exploration des données complexes, tandis que les mécanismes de sécurité et d'optimisation assurent la robustesse et les performances du système en production.

@@ -1,0 +1,69 @@
+\documentclass[12pt, oneside, a4paper]{Enetcom-PFE-Report-dissertation}
+\usepackage{longtable}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{french}
+\setotherlanguage{arabic}
+\usepackage{float}
+\usepackage{ragged2e}  % À mettre dans le préambule
+\usepackage{csquotes}
+\usepackage{setspace} 
+% Choix de la police arabe (ajuste selon tes polices installées)
+\newfontfamily\arabicfont[Script=Arabic]{Amiri}
+\graphicspath{{images/}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Include useful commands
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\include{Commands}
+
+% Include the titlesec package
+\usepackage{titlesec}
+
+% Adjust the spacing before chapter titles
+\titlespacing*{\chapter}{0pt}{-10pt}{10pt}
+
+\hypersetup{
+  pdftitle={\reportTitle~-~\reportSubject},%
+  pdfauthor={\reportAuthor},%
+  pdfsubject={\reportSubject},%
+  pdfkeywords={Report} {Internship} {PFE} {ESP}{École Supérieure Polytechnique}{Mauritanie}  {Rapport}
+}
+
+\dominitoc
+\begin{document}
+    \input{chapter/00-CoverPage}
+    \doublespacing{}% Double spacing between lines
+    \pagenumbering{roman}% i ii iii iv ...
+
+    % \input{chapter/01-Dedication}
+    \input{chapter/02-Acknowledgement}
+
+    % Remove unnecessary addtocontents lines
+    \newpage
+    \tableofcontents
+
+    \newpage
+    \listoffigures
+    \addcontentsline{toc}{chapter}{LIST OF FIGURES}
+
+    \doublespacing{}% Double spacing between lines
+
+    \input{chapter/03-ListOfAbr}
+    \input{chapter/abstract}
+    \input{chapter/04-GeneralIntroduction}
+
+    \pagenumbering{arabic}% 1 2 3 4 5
+    \doublespacing{}% Double spacing between lines
+
+    \input{chapter/05-Chapter1}
+    \input{chapter/06-Chapter2}
+    \input{chapter/07-Chapter3}
+    \input{chapter/chapter4}
+    \input{chapter/07-GeneralConclusion}
+    \input{chapter/08-Bibliography}
+    \input{chapter/09-Annexes}
+
+   
+
+\end{document}

@@ -1,0 +1,556 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontawesome5}
+
+% Thème et couleurs
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\setbeamercolor{structure}{fg=blue!70!black}
+\setbeamercolor{frametitle}{bg=blue!10}
+
+% Configuration des listes
+\setbeamertemplate{itemize items}[circle]
+\setbeamercolor{itemize item}{fg=blue!70!black}
+
+\title{Chapitre 4: Réalisation et Développement}
+\subtitle{Plateforme TAAZOUR}
+\author{École Supérieure Polytechnique}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% Table des matières
+\begin{frame}{Plan de la présentation}
+\tableofcontents
+\end{frame}
+
+\section{Système d'authentification et sécurité}
+
+\begin{frame}{Architecture d'authentification centralisée}
+\begin{block}{Socle sécuritaire}
+\begin{itemize}
+\item Architecture centralisée pour l'accès unifié
+\item Application mobile + interface web administrative
+\item Gestion via NextAuth.js
+\end{itemize}
+\end{block}
+
+\begin{block}{Mécanismes de sécurité}
+\begin{itemize}
+\item Sessions côté serveur et client
+\item Intégration fluide avec Next.js
+\item Configuration avancée des flux de connexion
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Flux de connexion}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{block}{Connexion standard}
+\begin{itemize}
+\item Email + mot de passe
+\item Validation des identifiants
+\item Session sécurisée établie
+\end{itemize}
+\end{block}
+
+\begin{block}{Première connexion}
+\begin{itemize}
+\item Redirection obligatoire
+\item Changement de mot de passe
+\item Sécurisation des accès
+\end{itemize}
+\end{block}
+
+\column{0.5\textwidth}
+\begin{block}{Gestion des sessions}
+\begin{itemize}
+\item Cookies sécurisés
+\item Attributs: httpOnly, secure, sameSite
+\item Protection XSS, CSRF
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Mécanismes de sécurité renforcés}
+\begin{block}{Double authentification (2FA)}
+\begin{itemize}
+\item Validation par email ou SMS
+\item Accès aux fonctionnalités critiques
+\item Complément au mot de passe
+\end{itemize}
+\end{block}
+
+\begin{block}{Récupération de mot de passe}
+\begin{itemize}
+\item Code OTP par SMS
+\item Procédure de réinitialisation
+\item Définition nouveau mot de passe
+\end{itemize}
+\end{block}
+
+\begin{block}{Sécurité avancée}
+\begin{itemize}
+\item Déconnexion automatique
+\item Protection contre l'inactivité
+\item Prévention des accès non autorisés
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Gestion OTP (One Time Password)}
+\begin{columns}
+\column{0.6\textwidth}
+\begin{block}{Génération et gestion}
+\begin{itemize}
+\item API backend dédiée
+\item Gestion de l'expiration
+\item Limitation des tentatives
+\item Protection contre brute-force
+\end{itemize}
+\end{block}
+
+\column{0.4\textwidth}
+\begin{block}{Canaux de communication}
+\begin{itemize}
+\item \textbf{Email}: Nodemailer
+\item \textbf{SMS}: Service Ibtikar Technologies
+\end{itemize}
+\end{block}
+\end{columns}
+
+\begin{block}{Vérification sécurisée}
+\begin{itemize}
+\item Endpoint backend sécurisé
+\item Validation temporelle
+\item Contrôle du nombre de tentatives
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Prévention des attaques}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{block}{Protection CSRF/XSS}
+\begin{itemize}
+\item Protection par défaut NextAuth
+\item Validation des entrées
+\item Échappement côté client/serveur
+\end{itemize}
+\end{block}
+
+\begin{block}{Communications sécurisées}
+\begin{itemize}
+\item HTTPS obligatoire
+\item Services OTP sécurisés
+\item Headers de sécurité configurés
+\end{itemize}
+\end{block}
+
+\column{0.5\textwidth}
+\begin{block}{Protection Brute-force}
+\begin{itemize}
+\item Limitation des tentatives
+\item Blocage temporaire
+\item Seuils de sécurité
+\end{itemize}
+\end{block}
+
+\begin{block}{Sécurité des images}
+\begin{itemize}
+\item Configuration Next.js
+\item Protection SVG/PNG
+\item Éviter les failles d'optimisation
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\section{Application Mobile}
+
+\begin{frame}{Introduction à l'application mobile}
+\begin{block}{Rôle central}
+\begin{itemize}
+\item Outil opérationnel pour agents terrain
+\item Environnements contraints (zones reculées, faible réseau)
+\item Accès fluide, sécurisé et fiable aux services
+\end{itemize}
+\end{block}
+
+\begin{block}{Fonctionnalités clés}
+\begin{itemize}
+\item Centralisation des opérations
+\item Support hors ligne intelligent
+\item Multiples méthodes d'authentification
+\item Gestion avancée des bénéficiaires
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Objectif}
+Améliorer la réactivité, l'efficacité et la transparence du processus d'aide sociale
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Écran d'accueil de l'agent payeur}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{block}{Informations affichées}
+\begin{itemize}
+\item Nom de l'agent + photo
+\item Localités (géolocalisation)
+\item Statistiques de paiement
+\end{itemize}
+\end{block}
+
+\begin{block}{Méthodes de paiement}
+\begin{itemize}
+\item \faPhone\ Appels directs
+\item \faEdit\ Saisie MRZ manuelle
+\item \faQrcode\ Scan QR code
+\end{itemize}
+\end{block}
+
+\column{0.5\textwidth}
+\begin{block}{Statistiques temps réel}
+\begin{itemize}
+\item Paiements effectués/restants
+\item Nombre de localités couvertes
+\item Listes de paiement disponibles
+\item Montants (graphique circulaire)
+\end{itemize}
+\end{block}
+
+\begin{block}{Navigation}
+\begin{itemize}
+\item Home, Localités, Profil
+\item Accès rapide aux fonctions
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Gestion des bénéficiaires}
+\begin{block}{Affichage et consultation}
+\begin{itemize}
+\item Liste complète des bénéficiaires
+\item Identifiants uniques et localités
+\item Informations complémentaires (taille ménage, couverture)
+\end{itemize}
+\end{block}
+
+\begin{block}{Tri par proximité - Fonctionnalité clé}
+\begin{itemize}
+\item Classement dynamique selon géolocalisation
+\item Calcul automatique des distances
+\item Optimisation de l'itinéraire terrain
+\item Priorisation des visites proches
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Avantages}
+Gain de temps, réduction des déplacements, amélioration de l'efficacité
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Visualisation spatiale - Carte interactive}
+\begin{block}{Technologie Mapbox}
+\begin{itemize}
+\item Expérience fluide et personnalisable
+\item Support mode hors-ligne
+\item Performance optimisée
+\end{itemize}
+\end{block}
+
+\begin{block}{Fonctionnalités principales}
+\begin{itemize}
+\item Marqueurs géolocalisés des bénéficiaires
+\item Position temps réel de l'agent
+\item Détails par clic sur marqueur
+\item Calcul distances automatique
+\item Zoom, filtrage géographique
+\end{itemize}
+\end{block}
+
+\begin{block}{Liste des localités}
+\begin{itemize}
+\item Filtrage par critères multiples
+\item Statistiques agrégées par zone
+\item Taux de progression colorés
+\end{itemize}
+\end{block}
+\end{frame}
+
+\section{Méthodes d'authentification des paiements}
+
+\begin{frame}{Authentification MRZ (Machine Readable Zone)}
+\begin{block}{Technologies utilisées}
+\begin{itemize}
+\item \textbf{react-native-camera}: Capture temps réel documents
+\item \textbf{Tesseract.js}: Extraction OCR des lignes MRZ
+\item \textbf{mrz}: Parser et validation JavaScript
+\end{itemize}
+\end{block}
+
+\begin{block}{Documents supportés}
+\begin{itemize}
+\item Passeports
+\item Cartes nationales d'identité
+\item Autres documents officiels MRZ
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Avantage}
+Authentification rapide et sécurisée par reconnaissance optique
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Scan QR Code et détection d'appels}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{block}{Scan QR Code}
+\begin{itemize}
+\item react-native-camera
+\item react-native-qrcode-scanner  
+\item react-navigation (redirection)
+\item Lecture automatique codes
+\end{itemize}
+\end{block}
+
+\column{0.5\textwidth}
+\begin{block}{Détection d'appels}
+\begin{itemize}
+\item Module natif Android (Java)
+\item RealCallDetectionModule
+\item DeviceEventEmitter
+\item PhoneStateListener/TelephonyCallback
+\end{itemize}
+\end{block}
+\end{columns}
+
+\begin{block}{Permissions requises}
+\begin{itemize}
+\item READ\_PHONE\_STATE, READ\_CALL\_LOG
+\item Journalisation via callApiService.ts
+\item Communication avec backend sécurisée
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Enregistrement des transactions}
+\begin{block}{Données enregistrées après paiement}
+\begin{itemize}
+\item \faUser\ Identité de l'agent
+\item \faMapMarkerAlt\ Coordonnées GPS précises
+\item \faClock\ Heure début et validation
+\item \faAddressCard\ Informations complètes du bénéficiaire
+\end{itemize}
+\end{block}
+
+\begin{block}{Traçabilité complète}
+\begin{itemize}
+\item Audit trail complet
+\item Horodatage sécurisé
+\item Géolocalisation obligatoire
+\item Intégrité des données garantie
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Conformité}
+Respect des standards de traçabilité financière et sociale
+\end{alertblock}
+\end{frame}
+
+\section{Fonctionnalité Hors Ligne}
+
+\begin{frame}{Architecture Hors Ligne - Vue d'ensemble}
+\begin{block}{Objectif principal}
+Fonctionnement complet sans connexion Internet: authentification, consultation, création de paiements, synchronisation automatique
+\end{block}
+
+\begin{block}{Architecture hybride sophistiquée}
+\begin{itemize}
+\item \textbf{Stockage}: AsyncStorage + SQLite (@op-engineering/op-sqlite)
+\item \textbf{Contexte}: OfflineContext (état réseau + file d'attente)
+\item \textbf{Surveillance}: NetworkMonitor (@react-native-community/netinfo)
+\item \textbf{Interface}: OfflineStatusBar + NetworkStatus
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Performance}
+SQLite garantit l'intégrité ACID et performances élevées
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Authentification Hors Ligne}
+\begin{block}{Service OfflineAuthService}
+\begin{itemize}
+\item Stockage local chiffré (AsyncStorage + SQLite)
+\item Vérification locale via hash SHA-256
+\item Gestion logout/profil en mode offline
+\item Sessions temporaires maintenues
+\end{itemize}
+\end{block}
+
+\begin{block}{Mécanisme de basculement intelligent}
+\begin{enumerate}
+\item Tentative authentification en ligne
+\item Basculement automatique vers mode hors ligne
+\item Expérience utilisateur fluide garantie
+\end{enumerate}
+\end{block}
+
+\begin{block}{Sécurité maintenue}
+Messages contextualisés + support méthodes multiples
+\end{block}
+\end{frame}
+
+\begin{frame}{Paiement Hors Ligne}
+\begin{block}{Services spécialisés}
+\begin{itemize}
+\item \textbf{OfflinePaymentService}: Gestion paiements locaux
+\item \textbf{OfflineBridgeService}: Pont entre online/offline
+\end{itemize}
+\end{block}
+
+\begin{block}{Fonctionnement}
+\begin{itemize}
+\item Paiements stockés avec statut "en attente"
+\item SQLite principal + AsyncStorage fallback
+\item Identifiants uniques + marque "offline\_created"
+\item Validation règles métier en local
+\end{itemize}
+\end{block}
+
+\begin{block}{File d'attente persistante}
+Conservation sécurisée jusqu'à reconnexion avec mécanismes retry
+\end{block}
+\end{frame}
+
+\begin{frame}{Synchronisation et File d'Attente}
+\begin{block}{Service SyncService}
+\begin{itemize}
+\item File d'attente persistante (syncQueue)
+\item Processus deux phases: upload → download
+\item Backoff exponentiel + tentatives automatiques
+\item Configuration centralisée (src/config/offline.ts)
+\end{itemize}
+\end{block}
+
+\begin{block}{Résolution de conflits}
+\begin{itemize}
+\item \textbf{Last-Write-Wins}: Stratégie par défaut
+\item \textbf{Résolution manuelle}: Interface utilisateur
+\item \textbf{Fusion automatique}: Changements non-conflictuels
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Cohérence}
+Synchronisation bidirectionnelle SQLite ↔ MongoDB avec traçabilité complète
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Interface Utilisateur Adaptative}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{block}{Indicateurs visuels}
+\begin{itemize}
+\item État connectivité temps réel
+\item Compteur éléments en attente
+\item Bouton synchronisation forcée
+\item Barres de progression
+\end{itemize}
+\end{block}
+
+\begin{block}{Messages contextuels}
+\begin{itemize}
+\item Interface française complète
+\item Notifications état réseau
+\item Messages d'erreur adaptés
+\end{itemize}
+\end{block}
+
+\column{0.5\textwidth}
+\begin{block}{Cartographie Hors Ligne}
+\begin{itemize}
+\item OfflineMapView
+\item Tuiles locales mises en cache
+\item Basculement automatique
+\item Géolocalisation maintenue
+\end{itemize}
+\end{block}
+
+\begin{block}{Configuration}
+\begin{itemize}
+\item Paramètres centralisés
+\item Intervalle sync: 30s
+\item Max tentatives: 3
+\item Backoff exponentiel
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Monitoring et Bonnes Pratiques}
+\begin{block}{Monitoring et Diagnostics}
+\begin{itemize}
+\item Logs détaillés synchronisation
+\item Outils diagnostic intégrés
+\item Support technique facilité
+\item Métriques de performance
+\end{itemize}
+\end{block}
+
+\begin{block}{Architecture modulaire}
+\begin{itemize}
+\item Facilité de maintenance
+\item Extensibilité sans impact
+\item Standards qualité/sécurité
+\item Application professionnelle
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Limitation gérée}
+Gestion intelligente des contraintes réseau avec expérience utilisateur optimale
+\end{alertblock}
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}{Synthèse du Chapitre 4}
+\begin{block}{Réalisations clés}
+\begin{itemize}
+\item \textbf{Sécurité}: Architecture d'authentification robuste avec 2FA
+\item \textbf{Mobilité}: Application terrain complète et intuitive  
+\item \textbf{Innovation}: Méthodes d'authentification multiples (MRZ, QR, appels)
+\item \textbf{Résilience}: Fonctionnalité hors ligne sophistiquée
+\end{itemize}
+\end{block}
+
+\begin{block}{Technologies de pointe}
+NextAuth.js, React Native, SQLite, Mapbox, Tesseract.js, Services natifs Android
+\end{block}
+
+\begin{alertblock}{Impact}
+Plateforme TAAZOUR prête pour déploiement terrain avec garanties de sécurité, performance et disponibilité
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\centering
+\Huge Merci pour votre attention
+\vspace{1cm}
+
+\Large Questions et Discussion
+\end{frame}
+
+\end{document}

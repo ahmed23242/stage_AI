@@ -1,0 +1,187 @@
+\chapter{Conception du système}
+
+\section{Architecture générale de la solution}
+
+La plateforme de paiement a été conçue selon une architecture moderne orientée services, combinant un front-end web et mobile avec un back-end connecté à une base de données NoSQL. L’objectif principal est d’assurer scalabilité, performance et facilité de maintenance.
+
+
+Les composants principaux de l’architecture sont :
+\begin{itemize}
+    \item \textbf{Client Web} développé avec Next.js.
+    \item \textbf{Application Mobile} construite avec React Native.
+    \item \textbf{API Backend} intégrée à Next.js (via API Routes).
+    \item \textbf{Base de données MongoDB} pour le stockage des informations.
+    \item \textbf{Interface d’administration} pour la gestion des bénéficiaires, des aides, et des paiements.
+    \item \textbf{Outils de visualisation} intégrés via Power BI.
+\end{itemize}
+\newpage
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{project_arch.png}
+    \caption{Architecture de l'application}
+    \label{fig:architecture-app}
+\end{figure}
+
+L'architecture de l'application repose sur un modèle réparti entre plusieurs couches et technologies complémentaires. L'application principale, développée avec \textbf{React} et \textbf{Next.js}, assure l'interface web. Elle interagit avec deux bases de données distinctes basées sur \textbf{MongoDB} :
+
+\begin{itemize}
+    \item \textbf{Taazour MongoDB} : une base de données distante utilisée pour centraliser les données critiques, probablement hébergée dans un environnement cloud sécurisé ou sur un serveur partenaire.
+    \item \textbf{Local MongoDB} : une base locale utilisée pour stocker temporairement des données ou gérer des opérations hors-ligne ou en environnement de développement.
+\end{itemize}
+
+Par ailleurs, une \textbf{application mobile}, développée avec \textbf{React Native}, est connectée à l’application web. Cette communication bidirectionnelle permet à l'application mobile d'exploiter les services exposés par la couche web, comme l'authentification, la récupération ou l'envoi de données. Cette configuration assure une flexibilité importante dans l'accès aux fonctionnalités, quel que soit le terminal utilisé (mobile ou web), tout en permettant une architecture modulaire évolutive.
+
+\section{Conception de la base de données}
+
+La base de données MongoDB repose sur des collections souples, adaptées aux besoins des différents acteurs de l'application (administrateurs, bénéficiaires, agents, etc.). Chaque collection est structurée en fonction des types de données manipulées et des relations implicites entre elles. Nous utilisons deux bases de données distinctes : une base de données locale pour les opérations internes et une base de données externe (taazour) à laquelle nous avons un accès en lecture.
+
+\section{Choix technologiques}
+
+Les choix technologiques sont guidés par les besoins en performance, rapidité de développement, compatibilité multiplateforme et flexibilité :
+
+\subsection{Outils et environnement de l'application}
+
+\begin{itemize}
+    \item \textbf{NEXT JS} : Un framework JavaScript puissant, choisi comme base pour la version web de la \textbf{Plateforme de Paiement (Outil de Paiement et de distribution d’aides sociales)}. Il a fourni une structure solide pour développer une application web évolutive et riche en fonctionnalités, assurant une organisation efficace du code et facilitant un développement rapide.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{next.png}
+        \caption{Logo Next.js}
+        \label{fig:next-logo}
+    \end{figure}
+
+    \item \textbf{Tailwind CSS} : Un framework CSS utilitaire-first, utilisé pour créer une interface utilisateur responsive et visuellement attrayante pour la plateforme. Il offre une large gamme de classes utilitaires, permettant une mise en œuvre rapide et efficace du design sans quitter le HTML.
+    \begin{figure}[h!]
+        \centering
+        \includegraphics[width=0.75\linewidth]{tailwind.png}
+        \caption{Logo Tailwind CSS}
+        \label{fig:tailwind-logo}
+    \end{figure}
+
+    \item \textbf{Vercel} : Plateforme cloud utilisée pour le déploiement de l'application web. Elle permet une intégration fluide avec Git et une mise en ligne rapide des changements.
+
+    \item \textbf{TypeScript} : Superset typé de JavaScript utilisé pour renforcer la robustesse du code, faciliter la maintenance et détecter les erreurs lors du développement.
+    \begin{figure}[h!]
+        \centering
+        \includegraphics[width=0.3\linewidth]{typescript.png}
+        \caption{Logo TypeScript}
+        \label{fig:ts-logo}
+    \end{figure}
+
+    \item \textbf{MongoDB} : Base de données NoSQL utilisée pour gérer les données de la plateforme. Elle permet un stockage flexible et scalable des informations sur les bénéficiaires, les opérations, etc.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{mongodb.png}
+        \caption{Logo MongoDB}
+        \label{fig:mongodb-logo}
+    \end{figure}
+
+    \item \textbf{React Native} : Un framework UI open-source créé par Facebook Inc., utilisé pour développer des applications pour Android, iOS en permettant aux développeurs d'utiliser le framework React avec les capacités natives de la plateforme.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{reactnative.png}
+        \caption{Logo React Native}
+        \label{fig:rn-logo}
+    \end{figure}
+\newpage
+    \item \textbf{Power BI} : Utilisé pour la visualisation des données de la plateforme via des tableaux de bord interactifs et des rapports analytiques en temps réel.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.3\linewidth]{powerbi.png}
+        \caption{Logo Power BI}
+        \label{fig:powerbi-logo}
+    \end{figure}
+
+    \item \textbf{VS Code} : Éditeur de code principal utilisé pour le développement des applications, avec de nombreuses extensions et outils facilitant le développement web et mobile.
+    \begin{figure}[h!]
+        \centering
+        \includegraphics[width=0.32\linewidth]{vscode.png}
+        \caption{Logo VS Code}
+        \label{fig:vscode-logo}
+    \end{figure}
+
+    \item \textbf{MongoDB Compass} : Interface graphique permettant d'interagir avec la base MongoDB de manière intuitive.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.35\linewidth]{compass.png}
+        \caption{Logo MongoDB Compass}
+        \label{fig:compass-logo}
+    \end{figure}
+
+    \item \textbf{NextAuth.js} : Bibliothèque d’authentification intégrée à Next.js, utilisée pour sécuriser l’accès à la plateforme.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.35\linewidth]{auth.png}
+        \caption{Logo NextAuth}
+        \label{fig:auth-logo}
+    \end{figure}
+
+    \item \textbf{UML} : Utilisé pour modéliser le système via des diagrammes de cas d'utilisation, de séquences et de classes.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{uml.png}
+        \caption{UML}
+        \label{fig:uml-logo}
+    \end{figure}
+    \item \textbf{PlantText} : Outil en ligne permettant de générer rapidement des images à partir de texte. Il est principalement utilisé pour créer des diagrammes UML (Unified Modeling Language).
+    \item \textbf{Lucidchart} : Outil de création de diagrammes UML, facilitant la conception et la documentation du système.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{lucidchart.png}
+    \caption{LucidChart Logo}
+    \label{fig:enter-label}
+\end{figure}
+
+
+\subsection{Diagramme de classes (adapté à MongoDB)}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=1.05\linewidth]{dblocal.png}
+\caption{Diagramme de classe de la base de données locale}
+\label{fig:db-local}
+\end{figure}
+
+\subsection{Structure des bases de données}
+
+\subsubsection{Base de données locale}
+La base de données locale contient les collections suivantes, illustrées dans le diagramme de classes (Figure \ref{fig:db-local}) :
+
+\begin{itemize}
+\item \textbf{Utilisateurs} : Informations sur les différents acteurs du système
+\item \textbf{Rôles} : Définition des permissions et des rôles des utilisateurs
+\item \textbf{Bénéficiaires} : Données sur les bénéficiaires des programmes
+\item \textbf{Donateurs} : Informations sur les utlisateures bailleurs et prenants comme l'UNICEF
+\item \textbf{Programmes} : Détails des programmes de soutien
+\item \textbf{Opérations} : Suivi des opérations et des distributions
+\item \textbf{Paiements} : Gestion des aides sociales ,paiements et autres.
+\end{itemize}
+
+\subsubsection{Base de données Taazour}
+Nous avons accès en lecture à la base de données Taazour hébergée sur \texttt Cette base de données contient les collections suivantes :
+
+\begin{itemize}
+\item \textbf{Localisations} : Collections pour les wilayas, moughataas, localités et communes
+\item \textbf{Ciblage} : Collections pour les ménages et les membres des ménages
+\end{itemize}
+
+\subsubsection{Collections de localisation}
+Pour une gestion géographique fine, nous utilisons les collections suivantes :
+
+\begin{itemize}
+\item \textbf{Wilayas} : Divisions administratives de premier niveau
+\item \textbf{Moughataas} : Divisions administratives de second niveau
+\item \textbf{Localités} : Zones géographiques spécifiques
+\item \textbf{Communes} : Divisions administratives locales
+\end{itemize}
+
+Cette structure nous permet de gérer efficacement les données géographiques et de les intégrer dans nos opérations et programmes.
+
+\subsection{Intégration des données}
+L'intégration des données entre la base de données locale et la base de données Taazour se fait via des requêtes de lecture sur les collections de Taazour. Les données de localisation sont utilisées pour enrichir les informations des bénéficiaires et des opérations dans notre base de données locale.
+
+Cette conception permet une gestion flexible et scalable des données, adaptée aux besoins évolutifs de l'application

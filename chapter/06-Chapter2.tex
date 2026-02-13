@@ -1,0 +1,281 @@
+\chapter{Analyse des besoins}
+\begin{spacing}{1.2}
+\minitoc
+\thispagestyle{MyStyle}
+\end{spacing}
+
+\section{Identification des parties prenantes}
+
+\subsection{Parties prenantes internes}
+\begin{itemize}
+    \item \textbf{Délégation Générale à la Solidarité Nationale et à la Lutte contre l'Exclusion (TAAZOUR)} : Organisme principal responsable de la promotion du développement intégré pour les populations pauvres et vulnérables.
+    \item \textbf{Direction Générale du Registre Social et du Système d'Information (DGRSSI)} : Direction en charge du Registre Social et de la gestion de la plateforme de paiement depuis février 2022.
+    \item \textbf{Programme TEKAVOUL} : Programme de transferts sociaux distribuant des fonds en espèces à environ 100 000 ménages défavorisés depuis 2015.
+    \item \textbf{Autres programmes de TAAZOUR} :
+    \begin{itemize}
+        \item Programme ALBARKA : Programme de promotion de l'inclusion économique
+        \item Programme CHEYLA : Programme de développement de l'accès aux services de base
+        \item Programme DARI : Programme de développement de logements sociaux
+    \end{itemize}
+    \item \textbf{Informaticiens de la DGRSSI} : Personnel technique chargé de la maintenance et de la gestion technique de la plateforme après sa mise en service.
+    \item \textbf{Agents payeurs} : Personnel de terrain chargé de réaliser les paiements aux bénéficiaires via l'application mobile.
+    \item \textbf{Gestionnaires d'opérations} : Utilisateurs responsables de la création et de la gestion des opérations de paiement.
+    \item \textbf{Validateurs} : Utilisateurs responsables de la validation des actions nécessitant un niveau supplémentaire de contrôle.
+    \item \textbf{Superviseurs} : Personnel chargé de surveiller les opérations de paiement.
+\end{itemize}
+
+\subsection{Parties prenantes externes}
+\begin{itemize}
+    \item \textbf{Organismes internationaux} :
+    \begin{itemize}
+        \item Programme Alimentaire Mondial (PAM)
+        \item Fonds des Nations Unies pour l'Enfance (UNICEF)
+        \item Haut Commissariat des Nations Unies pour les Réfugiés (UNHCR)
+    \end{itemize}
+    \item \textbf{Opérateurs de paiement} : Établissements financiers à qui la distribution de cash est déléguée.
+
+    \item \textbf{Cabinet de développement} : Prestataire externe chargé du développement de la nouvelle plateforme.
+    \item \textbf{ANRPTS} : Agence Nationale du Registre des Populations et des Titres Sécurisés, fournisseur des photos des bénéficiaires via API.
+\end{itemize}
+\section{Analyse des Besoins pour la Plateforme de Paiement TAAZOUR}
+
+
+\subsection{Application Mobile}
+\subsubsection*{Description Générale}
+L'application mobile est destinée à permettre aux agents ou opérateurs de paiement d’effectuer les paiements et de les enregistrer afin qu’ils puissent être suivis, analysés et archivés par la suite, de manière sécurisée et authentifiée.
+
+\subsubsection*{Fonctionnalités}
+\begin{itemize}
+    \item \textbf{Authentification :} connexion via un identifiant et un mot de passe, avec une gestion des rôles.
+    \item \textbf{Interaction avec le modèle IA :} affichage de suggestions ou alertes en cas de détection de paiements anormaux.
+\end{itemize}
+
+\vspace{1cm}
+
+\subsection{Application Web}
+\subsubsection*{Description Générale}
+L’application web est principalement conçue pour les utilisateurs internes ,externes (analystes, administrateurs, etc.). Elle permet de visualiser, analyser et administrer les opérations créées via l'application mobile.
+
+\subsubsection*{Fonctionnalités}
+\begin{itemize}
+    \item \textbf{Interface d'administration :}
+    \begin{itemize}
+        \item Gestion des utilisateurs et des rôles.
+        \item Consultation globale des opérations.
+        \item Gestion des opérations
+        \item Gestion des programmes et opérateurs
+    \end{itemize}
+    \item \textbf{Outils d’analyse :}
+    \begin{itemize}
+        \item Visualisation de l’historique des paiements.
+        \item Statistiques globales et par bailleur.
+        \item Identification des opérations suspectes ou à risque.
+    \end{itemize}
+
+\end{itemize}
+
+\subsubsection{Ergonomie}
+
+L'ergonomie de la plateforme jouera un rôle déterminant dans son adoption et son utilisation efficace. Le système devra offrir une interface utilisateur conviviale et intuitive, intégrant des éléments visuels clairs et des workflows logiques pour faciliter la navigation. Sa conception responsive garantira une utilisation fluide sur divers appareils (PC, laptops, tablettes, mobiles), s'adaptant intelligemment aux différentes tailles d'écran et résolutions.
+
+Une documentation interactive sera mise à disposition des utilisateurs, comprenant des tutoriels vidéo et des guides pas-à-pas pour faciliter la prise en main. Des mécanismes de prévention des erreurs assisteront les utilisateurs dans leur utilisation quotidienne, identifiant proactivement les actions pouvant mener à des erreurs et proposant des corrections ou alternatives. Cette approche centrée sur l'utilisateur vise à minimiser la courbe d'apprentissage et à optimiser l'expérience globale d'utilisation.
+
+\subsubsection{Performance et Scalabilité}
+
+Les performances du système constitueront un facteur critique de succès, particulièrement dans les zones à infrastructure technologique limitée. La plateforme devra être optimisée pour garantir des temps de chargement de pages inférieurs à cinq secondes et des temps de réponse transactionnels de moins de dix secondes dans des conditions normales d'utilisation.
+
+Le système sera conçu pour supporter plus de 1000 paiements simultanées sans dégradation notable des performances, assurant ainsi son fonctionnement même lors des pics d'activité liés aux campagnes de distribution d'aides. L'architecture devra également permettre une évolutivité dynamique, s'adaptant automatiquement à l'augmentation des charges de travail et aux fluctuations de la demande. Cette capacité d'adaptation sera essentielle pour accompagner la croissance du nombre d'utilisateurs et l'expansion géographique des interventions.
+
+\subsubsection{Fiabilité, Disponibilité et Rétablissement}
+
+La nature critique des opérations de distribution d'aides sociales exige un niveau élevé de fiabilité du système. Des mécanismes robustes de contrôle et validation des données seront implémentés pour garantir l'exactitude des informations traitées, avec des vérifications à chaque étape du processus.
+
+La plateforme sera conçue pour être résiliente face aux pannes, grâce à une architecture redondante et des systèmes de secours minimisant les temps d'arrêt. En cas d'incident, le système devra assurer une récupération rapide, avec des options pour restaurer les données à un point connu et sûr. Ces mesures sont fondamentales pour maintenir la continuité des services, particulièrement lors des opérations sur le terrain où les interruptions peuvent avoir des conséquences significatives.
+
+\subsubsection{Maintenabilité}
+
+La maintenabilité du système est un aspect crucial pour sa pérennité et son évolution. La plateforme intégrera des outils sophistiqués pour faciliter la maintenance régulière et préventive, permettant d'identifier et de résoudre les problèmes potentiels avant qu'ils n'affectent les utilisateurs.
+
+Un système de journalisation robuste assurera une traçabilité complète des activités des utilisateurs et des transactions, facilitant le diagnostic en cas d'anomalies. La conception modulaire du système facilitera les tests exhaustifs pour éviter les régressions et garantir la cohérence des mises à jour et des améliorations. Cette approche structurée de la maintenance réduira les coûts opérationnels à long terme et prolongera la durée de vie utile de la plateforme.
+
+\subsubsection{Portabilité}
+
+La portabilité du système est essentielle dans un environnement technologique diversifié et en constante évolution. La plateforme sera compatible avec une variété de systèmes d'exploitation, permettant une intégration sans couture dans différents environnements informatiques.
+
+Le déploiement sera facilité grâce à l'utilisation de conteneurs ou de solutions de virtualisation, réduisant les dépendances matérielles et logicielles. Le système permettra également une intégration facile avec d'autres systèmes existants ou futurs, grâce à des API bien documentées et des formats d'échange standardisés. Cette interopérabilité favorisera la collaboration et la coopération entre les différentes parties prenantes impliquées dans les programmes d'aide sociale.
+
+\subsubsection{Sécurité}
+
+La sécurité représente une préoccupation majeure pour une plateforme manipulant des données sensibles et des transactions financières. Le système implémentera une double authentification pour tous les utilisateurs, réduisant considérablement les risques d'accès non autorisés. Des restrictions géographiques pourront être activées pour les paiements, empêchant les agents de réaliser des transactions en dehors des zones autorisées.
+
+Une traçabilité complète des actions sera assurée, avec enregistrement détaillé de chaque opération et de son auteur. Des mécanismes de détection d'activités suspectes, basés sur l'intelligence artificielle et des règles prédéfinies, permettront d'identifier rapidement les comportements anormaux. Un système d'audit et de validation à plusieurs niveaux garantira que les opérations sensibles soient soumises à des vérifications adéquates avant exécution.
+
+\subsubsection{Durabilité et Support}
+
+La durabilité du système repose sur un engagement fort en matière de support et de maintenance. Le prestataire accordera une période de garantie d'un an à compter de la date de réception définitive de la plateforme, assurant la maintenance corrective de la solution contre toute anomalie, erreur ou défaut de fonctionnement.
+
+Une documentation complète sera fournie, couvrant les aspects techniques, d'exploitation et de maintenance. Des formations seront dispensées aux utilisateurs finaux et aux administrateurs pour assurer une utilisation optimale de la plateforme. Un transfert de compétences aux informaticiens de la DGRSSI sera également réalisé, leur permettant de gérer et maintenir la plateforme de manière autonome à long terme.
+
+\subsection{Conclusion}
+
+Le développement de cette plateforme de paiement constitue un projet stratégique pour TAAZOUR et ses partenaires. En intégrant les besoins fonctionnels et non fonctionnels détaillés dans ce rapport, la plateforme offrira une solution complète, sécurisée et évolutive pour la gestion des opérations de distribution d'aides sociales en Mauritanie.
+
+La réussite de ce projet repose sur une approche méthodologique rigoureuse, incluant des phases bien définies de préparation, conception, développement, formation et suivi. L'implication continue des parties prenantes et l'adaptation aux retours d'expérience permettront d'affiner la solution au cours de son développement.
+
+En définitive, cette plateforme digitale unifiée devrait considérablement améliorer l'efficacité et la transparence des programmes d'aide sociale, contribuant ainsi à l'objectif global de lutte contre la pauvreté et l'exclusion sociale en Mauritanie.
+
+\section{Étude de l'existant}
+
+\subsection{Contexte historique}
+La plateforme de paiement actuelle a été initialement développée pour le programme TEKAVOUL, qui distribue des fonds en espèces à environ 100 000 ménages défavorisés depuis 2015. En février 2022, cette plateforme a été intégrée à la Direction Générale du Registre Social et du Système d'Information (DGRSSI) pour élargir son accessibilité à l'ensemble des utilisateurs du Registre Social.
+
+\subsection{Limitations du système actuel}
+Suite aux retours et suggestions des utilisateurs, notamment du PAM, plusieurs limitations ont été identifiées dans le système existant :
+
+\begin{itemize}
+    \item \textbf{Manque d'évolutivité} : Le système actuel n'est pas suffisamment adaptable pour répondre à l'augmentation significative du nombre d'utilisateurs.
+    \item \textbf{Fonctionnalités limitées en mode hors ligne} : Les agents de terrain rencontrent des difficultés lors des opérations dans les zones à faible connectivité, qui sont justement les principales zones ciblées, notamment les localités et communes situées en dehors de Nouakchott.
+
+    \item \textbf{Méthodes d'authentification restreintes} : Besoin d'élargir les modalités d'authentification des paiements.
+    \item \textbf{Capacités de reporting insuffisantes} : Les fonctionnalités d'analyse et de suivi ne répondent pas aux besoins actuels des différents partenaires.
+    \item \textbf{Intégration limitée} : Difficultés d'interopérabilité avec d'autres systèmes et plateformes utilisés par les partenaires.
+    \item \textbf{Sécurité à renforcer} : Les mécanismes d'authentification et de protection des données nécessitent une mise à niveau.
+\end{itemize}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.6\linewidth]{oldmobile.png}
+    \caption{Ancienne Plateforme}
+    \label{fig:enter-label}
+\end{figure}
+\subsection{Opportunités d'amélioration}
+Le développement d'une nouvelle plateforme offre l'opportunité de :
+\begin{itemize}
+    \item Moderniser l'architecture technique
+    \item Renforcer la sécurité des transactions
+    \item Améliorer l'expérience utilisateur
+    \item Intégrer des fonctionnalités avancées d'analyse de données
+    \item Faciliter le déploiement sur le terrain en mode hors ligne
+    \item Permettre une meilleure coordination entre les différents acteurs
+\end{itemize}
+
+\section{Spécifications fonctionnelles}
+
+\subsection{Application Mobile}
+
+\subsubsection{Module d'authentification}
+\begin{itemize}
+    \item \textbf{Connexion sécurisée} : Système d'authentification à double facteur
+    \item \textbf{Gestion des mots de passe} : Récupération et changement sécurisés
+    \item \textbf{Suivi des connexions} : Notifications et journalisation
+\end{itemize}
+
+\subsubsection{Module de compte utilisateur}
+\begin{itemize}
+    \item \textbf{Profil utilisateur} : Visualisation et édition des informations personnelles
+    \item \textbf{Sécurité du compte} : Modification des identifiants avec vérification
+\end{itemize}
+
+\subsubsection{Module de paiement}
+\begin{itemize}
+    \item \textbf{Localisation des bénéficiaires} : Liste et carte interactive des ménages à proximité
+    \item \textbf{Processus de paiement} : Support de multiples méthodes d'authentification
+    \item \textbf{Enregistrement des transactions} : Collecte automatique des métadonnées
+    \item \textbf{Suivi des paiements} : Historique et statistiques des transactions
+\end{itemize}
+
+\subsubsection{Module de fonctionnalités additionnelles}
+\begin{itemize}
+    \item \textbf{Mode hors ligne} : Fonctionnement autonome avec synchronisation différée
+    \item \textbf{Gestion des données} : Restrictions d'accès temporelles
+    \item \textbf{Mises à jour} : Déploiement à distance des nouvelles versions
+\end{itemize}
+
+\subsection{Application Web}
+
+\subsubsection{Module d'administration des utilisateurs}
+\begin{itemize}
+    \item \textbf{Gestion des comptes} : Création, modification, désactivation des utilisateurs
+    \item \textbf{Gestion des rôles} : Attribution et configuration des droits d'accès
+    \item \textbf{Suivi d'activité} : Surveillance des actions des utilisateurs
+\end{itemize}
+
+\subsubsection{Module de gestion des opérations}
+\begin{itemize}
+    \item \textbf{Configuration des opérations} : Paramétrage complet des campagnes de paiement
+    \item \textbf{Gestion du cycle de vie} : Actions de démarrage, clôture et archivage
+    \item \textbf{Gestion des bénéficiaires} : Import, validation et modification des listes
+    \item \textbf{Contrôle qualité} : Vérification d'intégrité des données
+    \item \textbf{Suivi des paiements} : Visualisation et export des transactions
+    \item \textbf{Gestion des exceptions} : Signalement et annulation de paiements
+\end{itemize}
+
+\subsubsection{Module de gestion des parties prenantes}
+\begin{itemize}
+    \item \textbf{Bailleurs de fonds} : Enregistrement et suivi des organismes financeurs
+    \item \textbf{Opérateurs de paiement} : Gestion des établissements financiers partenaires
+    \item \textbf{Hiérarchie organisationnelle} : Attribution de responsables et superviseurs
+    \item \textbf{Reporting dédié} : Tableaux de bord spécifiques par partie prenante
+\end{itemize}
+
+\subsubsection{Module d'analyse et reporting}
+\begin{itemize}
+    \item \textbf{Business Intelligence} : Intégration avec Tableau Software
+    \item \textbf{Tableaux de bord} : Visualisation dynamique des KPI
+    \item \textbf{Analyse géospatiale} : Cartographie et tendances géographiques
+    \item \textbf{Rapports personnalisés} : Création et export selon divers critères
+    \item \textbf{Système d'audit} : Traçabilité complète des opérations
+    \item \textbf{Détection d'anomalies} : Identification des activités suspectes
+\end{itemize}
+
+\subsection{Interfaces et intégrations}
+
+\subsubsection{Interfaces externes}
+\begin{itemize}
+    \item \textbf{API ANRPTS} : Récupération des photos et des autres données des bénéficiaires
+   \item \textbf{Système de gestion des réclamations} : Une intégration avec le système existant de la DGRSSI est envisagée, mais n’a pas encore été mise en œuvre.
+
+\end{itemize}
+
+\subsubsection{Intégrations techniques}
+\begin{itemize}
+    \item \textbf{Business Intelligence} : Tableau Software pour l'analyse de données
+    \item \textbf{Géolocalisation} : Services de cartographie et positionnement
+    \item \textbf{Intelligence artificielle} : Modèle de détection des paiements anormaux
+\end{itemize}
+
+\subsection{Flux de processus principaux}
+
+\subsubsection{Processus de création et gestion d'une opération de paiement}
+\begin{enumerate}
+    \item Création de l'opération avec paramétrage complet
+    \item Import et validation de la liste des bénéficiaires
+    \item Attribution des opérateurs de paiement (si nécessaire)
+    \item Validation par l'utilisateur validateur
+    \item Démarrage de l'opération et synchronisation avec les applications mobiles
+    \item Suivi en temps réel des paiements effectués
+    \item Clôture de l'opération et suppression des données sur les appareils mobiles
+    \item Archivage des données pour référence future
+\end{enumerate}
+
+\subsubsection{Processus de paiement sur le terrain}
+\begin{enumerate}
+    \item Authentification de l'agent payeur sur l'application mobile
+    \item Consultation de la liste des bénéficiaires à proximité
+    \item Sélection du ménage bénéficiaire
+    \item Authentification du bénéficiaire selon la méthode appropriée
+    \item Enregistrement des données de paiement (position GPS, horodatage)
+    \item Validation de la transaction
+    \item Synchronisation avec le serveur central (immédiate ou différée selon connectivité)
+    \item Mise à jour des statistiques de paiement
+\end{enumerate}
+
+\subsubsection{Processus de reporting et analyse}
+\begin{enumerate}
+    \item Collecte et centralisation des données de paiement
+    \item Traitement et agrégation selon différents critères
+    \item Génération de tableaux de bord et rapports
+    \item Analyse géospatiale des tendances
+    \item Détection des anomalies par intelligence artificielle
+    \item Export des résultats dans les formats requis
+    \item Distribution aux parties prenantes concernées
+\end{enumerate}
