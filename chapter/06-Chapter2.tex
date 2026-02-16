@@ -1,281 +1,411 @@
-\chapter{Analyse des besoins}
+\chapter{Description des tâches et des compétences acquises}
 \begin{spacing}{1.2}
 \minitoc
 \thispagestyle{MyStyle}
 \end{spacing}
 
-\section{Identification des parties prenantes}
+\section{Introduction}
 
-\subsection{Parties prenantes internes}
-\begin{itemize}
-    \item \textbf{Délégation Générale à la Solidarité Nationale et à la Lutte contre l'Exclusion (TAAZOUR)} : Organisme principal responsable de la promotion du développement intégré pour les populations pauvres et vulnérables.
-    \item \textbf{Direction Générale du Registre Social et du Système d'Information (DGRSSI)} : Direction en charge du Registre Social et de la gestion de la plateforme de paiement depuis février 2022.
-    \item \textbf{Programme TEKAVOUL} : Programme de transferts sociaux distribuant des fonds en espèces à environ 100 000 ménages défavorisés depuis 2015.
-    \item \textbf{Autres programmes de TAAZOUR} :
-    \begin{itemize}
-        \item Programme ALBARKA : Programme de promotion de l'inclusion économique
-        \item Programme CHEYLA : Programme de développement de l'accès aux services de base
-        \item Programme DARI : Programme de développement de logements sociaux
-    \end{itemize}
-    \item \textbf{Informaticiens de la DGRSSI} : Personnel technique chargé de la maintenance et de la gestion technique de la plateforme après sa mise en service.
-    \item \textbf{Agents payeurs} : Personnel de terrain chargé de réaliser les paiements aux bénéficiaires via l'application mobile.
-    \item \textbf{Gestionnaires d'opérations} : Utilisateurs responsables de la création et de la gestion des opérations de paiement.
-    \item \textbf{Validateurs} : Utilisateurs responsables de la validation des actions nécessitant un niveau supplémentaire de contrôle.
-    \item \textbf{Superviseurs} : Personnel chargé de surveiller les opérations de paiement.
-\end{itemize}
+Durant mon stage au sein de l'entreprise, j'ai eu l'opportunité de participer au développement de solutions technologiques innovantes dans le domaine de la sécurité numérique et de la vérification d'identité. Ce chapitre présente de manière détaillée les différentes tâches que j'ai réalisées ainsi que les compétences techniques et professionnelles que j'ai acquises tout au long de cette expérience enrichissante.
 
-\subsection{Parties prenantes externes}
-\begin{itemize}
-    \item \textbf{Organismes internationaux} :
-    \begin{itemize}
-        \item Programme Alimentaire Mondial (PAM)
-        \item Fonds des Nations Unies pour l'Enfance (UNICEF)
-        \item Haut Commissariat des Nations Unies pour les Réfugiés (UNHCR)
-    \end{itemize}
-    \item \textbf{Opérateurs de paiement} : Établissements financiers à qui la distribution de cash est déléguée.
+Les missions qui m'ont été confiées s'articulent autour de quatre axes principaux : le développement de systèmes d'authentification par OTP (One-Time Password) pour le Registre Social, la mise en place d'un système OTP pour les processus KYC (Know Your Customer), le développement d'un SDK (Software Development Kit) intégrant des fonctionnalités biométriques avancées, et enfin la conception d'un SDK destiné à différents secteurs d'activité.
 
-    \item \textbf{Cabinet de développement} : Prestataire externe chargé du développement de la nouvelle plateforme.
-    \item \textbf{ANRPTS} : Agence Nationale du Registre des Populations et des Titres Sécurisés, fournisseur des photos des bénéficiaires via API.
-\end{itemize}
-\section{Analyse des Besoins pour la Plateforme de Paiement TAAZOUR}
+\section{Tâche 1 : Développement du système OTP pour le Registre Social}
 
+\subsection{Contexte et objectifs}
 
-\subsection{Application Mobile}
-\subsubsection*{Description Générale}
-L'application mobile est destinée à permettre aux agents ou opérateurs de paiement d’effectuer les paiements et de les enregistrer afin qu’ils puissent être suivis, analysés et archivés par la suite, de manière sécurisée et authentifiée.
+Le Registre Social constitue une base de données essentielle pour l'identification et la gestion des bénéficiaires des programmes sociaux. La première tâche qui m'a été confiée consistait à développer un système d'authentification sécurisé basé sur des codes OTP (One-Time Password) pour sécuriser l'accès à cette plateforme critique.
 
-\subsubsection*{Fonctionnalités}
-\begin{itemize}
-    \item \textbf{Authentification :} connexion via un identifiant et un mot de passe, avec une gestion des rôles.
-    \item \textbf{Interaction avec le modèle IA :} affichage de suggestions ou alertes en cas de détection de paiements anormaux.
-\end{itemize}
+L'objectif principal était de renforcer la sécurité du système d'authentification tout en maintenant une expérience utilisateur fluide et intuitive. Le système devait permettre aux utilisateurs autorisés d'accéder au Registre Social de manière sécurisée, en utilisant une authentification à deux facteurs.
 
-\vspace{1cm}
+\subsection{Réalisations techniques}
 
-\subsection{Application Web}
-\subsubsection*{Description Générale}
-L’application web est principalement conçue pour les utilisateurs internes ,externes (analystes, administrateurs, etc.). Elle permet de visualiser, analyser et administrer les opérations créées via l'application mobile.
+\subsubsection{Conception de l'interface utilisateur}
 
-\subsubsection*{Fonctionnalités}
-\begin{itemize}
-    \item \textbf{Interface d'administration :}
-    \begin{itemize}
-        \item Gestion des utilisateurs et des rôles.
-        \item Consultation globale des opérations.
-        \item Gestion des opérations
-        \item Gestion des programmes et opérateurs
-    \end{itemize}
-    \item \textbf{Outils d’analyse :}
-    \begin{itemize}
-        \item Visualisation de l’historique des paiements.
-        \item Statistiques globales et par bailleur.
-        \item Identification des opérations suspectes ou à risque.
-    \end{itemize}
-
-\end{itemize}
-
-\subsubsection{Ergonomie}
-
-L'ergonomie de la plateforme jouera un rôle déterminant dans son adoption et son utilisation efficace. Le système devra offrir une interface utilisateur conviviale et intuitive, intégrant des éléments visuels clairs et des workflows logiques pour faciliter la navigation. Sa conception responsive garantira une utilisation fluide sur divers appareils (PC, laptops, tablettes, mobiles), s'adaptant intelligemment aux différentes tailles d'écran et résolutions.
-
-Une documentation interactive sera mise à disposition des utilisateurs, comprenant des tutoriels vidéo et des guides pas-à-pas pour faciliter la prise en main. Des mécanismes de prévention des erreurs assisteront les utilisateurs dans leur utilisation quotidienne, identifiant proactivement les actions pouvant mener à des erreurs et proposant des corrections ou alternatives. Cette approche centrée sur l'utilisateur vise à minimiser la courbe d'apprentissage et à optimiser l'expérience globale d'utilisation.
-
-\subsubsection{Performance et Scalabilité}
-
-Les performances du système constitueront un facteur critique de succès, particulièrement dans les zones à infrastructure technologique limitée. La plateforme devra être optimisée pour garantir des temps de chargement de pages inférieurs à cinq secondes et des temps de réponse transactionnels de moins de dix secondes dans des conditions normales d'utilisation.
-
-Le système sera conçu pour supporter plus de 1000 paiements simultanées sans dégradation notable des performances, assurant ainsi son fonctionnement même lors des pics d'activité liés aux campagnes de distribution d'aides. L'architecture devra également permettre une évolutivité dynamique, s'adaptant automatiquement à l'augmentation des charges de travail et aux fluctuations de la demande. Cette capacité d'adaptation sera essentielle pour accompagner la croissance du nombre d'utilisateurs et l'expansion géographique des interventions.
-
-\subsubsection{Fiabilité, Disponibilité et Rétablissement}
-
-La nature critique des opérations de distribution d'aides sociales exige un niveau élevé de fiabilité du système. Des mécanismes robustes de contrôle et validation des données seront implémentés pour garantir l'exactitude des informations traitées, avec des vérifications à chaque étape du processus.
-
-La plateforme sera conçue pour être résiliente face aux pannes, grâce à une architecture redondante et des systèmes de secours minimisant les temps d'arrêt. En cas d'incident, le système devra assurer une récupération rapide, avec des options pour restaurer les données à un point connu et sûr. Ces mesures sont fondamentales pour maintenir la continuité des services, particulièrement lors des opérations sur le terrain où les interruptions peuvent avoir des conséquences significatives.
-
-\subsubsection{Maintenabilité}
-
-La maintenabilité du système est un aspect crucial pour sa pérennité et son évolution. La plateforme intégrera des outils sophistiqués pour faciliter la maintenance régulière et préventive, permettant d'identifier et de résoudre les problèmes potentiels avant qu'ils n'affectent les utilisateurs.
-
-Un système de journalisation robuste assurera une traçabilité complète des activités des utilisateurs et des transactions, facilitant le diagnostic en cas d'anomalies. La conception modulaire du système facilitera les tests exhaustifs pour éviter les régressions et garantir la cohérence des mises à jour et des améliorations. Cette approche structurée de la maintenance réduira les coûts opérationnels à long terme et prolongera la durée de vie utile de la plateforme.
-
-\subsubsection{Portabilité}
-
-La portabilité du système est essentielle dans un environnement technologique diversifié et en constante évolution. La plateforme sera compatible avec une variété de systèmes d'exploitation, permettant une intégration sans couture dans différents environnements informatiques.
-
-Le déploiement sera facilité grâce à l'utilisation de conteneurs ou de solutions de virtualisation, réduisant les dépendances matérielles et logicielles. Le système permettra également une intégration facile avec d'autres systèmes existants ou futurs, grâce à des API bien documentées et des formats d'échange standardisés. Cette interopérabilité favorisera la collaboration et la coopération entre les différentes parties prenantes impliquées dans les programmes d'aide sociale.
-
-\subsubsection{Sécurité}
-
-La sécurité représente une préoccupation majeure pour une plateforme manipulant des données sensibles et des transactions financières. Le système implémentera une double authentification pour tous les utilisateurs, réduisant considérablement les risques d'accès non autorisés. Des restrictions géographiques pourront être activées pour les paiements, empêchant les agents de réaliser des transactions en dehors des zones autorisées.
-
-Une traçabilité complète des actions sera assurée, avec enregistrement détaillé de chaque opération et de son auteur. Des mécanismes de détection d'activités suspectes, basés sur l'intelligence artificielle et des règles prédéfinies, permettront d'identifier rapidement les comportements anormaux. Un système d'audit et de validation à plusieurs niveaux garantira que les opérations sensibles soient soumises à des vérifications adéquates avant exécution.
-
-\subsubsection{Durabilité et Support}
-
-La durabilité du système repose sur un engagement fort en matière de support et de maintenance. Le prestataire accordera une période de garantie d'un an à compter de la date de réception définitive de la plateforme, assurant la maintenance corrective de la solution contre toute anomalie, erreur ou défaut de fonctionnement.
-
-Une documentation complète sera fournie, couvrant les aspects techniques, d'exploitation et de maintenance. Des formations seront dispensées aux utilisateurs finaux et aux administrateurs pour assurer une utilisation optimale de la plateforme. Un transfert de compétences aux informaticiens de la DGRSSI sera également réalisé, leur permettant de gérer et maintenir la plateforme de manière autonome à long terme.
-
-\subsection{Conclusion}
-
-Le développement de cette plateforme de paiement constitue un projet stratégique pour TAAZOUR et ses partenaires. En intégrant les besoins fonctionnels et non fonctionnels détaillés dans ce rapport, la plateforme offrira une solution complète, sécurisée et évolutive pour la gestion des opérations de distribution d'aides sociales en Mauritanie.
-
-La réussite de ce projet repose sur une approche méthodologique rigoureuse, incluant des phases bien définies de préparation, conception, développement, formation et suivi. L'implication continue des parties prenantes et l'adaptation aux retours d'expérience permettront d'affiner la solution au cours de son développement.
-
-En définitive, cette plateforme digitale unifiée devrait considérablement améliorer l'efficacité et la transparence des programmes d'aide sociale, contribuant ainsi à l'objectif global de lutte contre la pauvreté et l'exclusion sociale en Mauritanie.
-
-\section{Étude de l'existant}
-
-\subsection{Contexte historique}
-La plateforme de paiement actuelle a été initialement développée pour le programme TEKAVOUL, qui distribue des fonds en espèces à environ 100 000 ménages défavorisés depuis 2015. En février 2022, cette plateforme a été intégrée à la Direction Générale du Registre Social et du Système d'Information (DGRSSI) pour élargir son accessibilité à l'ensemble des utilisateurs du Registre Social.
-
-\subsection{Limitations du système actuel}
-Suite aux retours et suggestions des utilisateurs, notamment du PAM, plusieurs limitations ont été identifiées dans le système existant :
+J'ai conçu et développé une interface de connexion épurée et professionnelle pour le système "Ciblage" du Registre Social. L'interface comprend :
 
 \begin{itemize}
-    \item \textbf{Manque d'évolutivité} : Le système actuel n'est pas suffisamment adaptable pour répondre à l'augmentation significative du nombre d'utilisateurs.
-    \item \textbf{Fonctionnalités limitées en mode hors ligne} : Les agents de terrain rencontrent des difficultés lors des opérations dans les zones à faible connectivité, qui sont justement les principales zones ciblées, notamment les localités et communes situées en dehors de Nouakchott.
-
-    \item \textbf{Méthodes d'authentification restreintes} : Besoin d'élargir les modalités d'authentification des paiements.
-    \item \textbf{Capacités de reporting insuffisantes} : Les fonctionnalités d'analyse et de suivi ne répondent pas aux besoins actuels des différents partenaires.
-    \item \textbf{Intégration limitée} : Difficultés d'interopérabilité avec d'autres systèmes et plateformes utilisés par les partenaires.
-    \item \textbf{Sécurité à renforcer} : Les mécanismes d'authentification et de protection des données nécessitent une mise à niveau.
+    \item Un formulaire de connexion avec les champs "Nom d'utilisateur" et "Mot de passe"
+    \item L'intégration du logo officiel du Registre Social pour renforcer l'identité visuelle
+    \item Un design responsive adapté aux différents types d'appareils
+    \item Des éléments de sécurité visuelle pour rassurer l'utilisateur
 \end{itemize}
-\begin{figure}
+
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\linewidth]{oldmobile.png}
-    \caption{Ancienne Plateforme}
-    \label{fig:enter-label}
+    \includegraphics[width=0.5\linewidth]{tache1_registre_social.jpg}
+    \caption{Interface de connexion du système Ciblage - Registre Social}
+    \label{fig:tache1_registre_social}
 \end{figure}
-\subsection{Opportunités d'amélioration}
-Le développement d'une nouvelle plateforme offre l'opportunité de :
-\begin{itemize}
-    \item Moderniser l'architecture technique
-    \item Renforcer la sécurité des transactions
-    \item Améliorer l'expérience utilisateur
-    \item Intégrer des fonctionnalités avancées d'analyse de données
-    \item Faciliter le déploiement sur le terrain en mode hors ligne
-    \item Permettre une meilleure coordination entre les différents acteurs
-\end{itemize}
 
-\section{Spécifications fonctionnelles}
+\subsubsection{Implémentation du système OTP}
 
-\subsection{Application Mobile}
+Le système d'authentification à deux facteurs que j'ai développé fonctionne selon le processus suivant :
 
-\subsubsection{Module d'authentification}
-\begin{itemize}
-    \item \textbf{Connexion sécurisée} : Système d'authentification à double facteur
-    \item \textbf{Gestion des mots de passe} : Récupération et changement sécurisés
-    \item \textbf{Suivi des connexions} : Notifications et journalisation
-\end{itemize}
-
-\subsubsection{Module de compte utilisateur}
-\begin{itemize}
-    \item \textbf{Profil utilisateur} : Visualisation et édition des informations personnelles
-    \item \textbf{Sécurité du compte} : Modification des identifiants avec vérification
-\end{itemize}
-
-\subsubsection{Module de paiement}
-\begin{itemize}
-    \item \textbf{Localisation des bénéficiaires} : Liste et carte interactive des ménages à proximité
-    \item \textbf{Processus de paiement} : Support de multiples méthodes d'authentification
-    \item \textbf{Enregistrement des transactions} : Collecte automatique des métadonnées
-    \item \textbf{Suivi des paiements} : Historique et statistiques des transactions
-\end{itemize}
-
-\subsubsection{Module de fonctionnalités additionnelles}
-\begin{itemize}
-    \item \textbf{Mode hors ligne} : Fonctionnement autonome avec synchronisation différée
-    \item \textbf{Gestion des données} : Restrictions d'accès temporelles
-    \item \textbf{Mises à jour} : Déploiement à distance des nouvelles versions
-\end{itemize}
-
-\subsection{Application Web}
-
-\subsubsection{Module d'administration des utilisateurs}
-\begin{itemize}
-    \item \textbf{Gestion des comptes} : Création, modification, désactivation des utilisateurs
-    \item \textbf{Gestion des rôles} : Attribution et configuration des droits d'accès
-    \item \textbf{Suivi d'activité} : Surveillance des actions des utilisateurs
-\end{itemize}
-
-\subsubsection{Module de gestion des opérations}
-\begin{itemize}
-    \item \textbf{Configuration des opérations} : Paramétrage complet des campagnes de paiement
-    \item \textbf{Gestion du cycle de vie} : Actions de démarrage, clôture et archivage
-    \item \textbf{Gestion des bénéficiaires} : Import, validation et modification des listes
-    \item \textbf{Contrôle qualité} : Vérification d'intégrité des données
-    \item \textbf{Suivi des paiements} : Visualisation et export des transactions
-    \item \textbf{Gestion des exceptions} : Signalement et annulation de paiements
-\end{itemize}
-
-\subsubsection{Module de gestion des parties prenantes}
-\begin{itemize}
-    \item \textbf{Bailleurs de fonds} : Enregistrement et suivi des organismes financeurs
-    \item \textbf{Opérateurs de paiement} : Gestion des établissements financiers partenaires
-    \item \textbf{Hiérarchie organisationnelle} : Attribution de responsables et superviseurs
-    \item \textbf{Reporting dédié} : Tableaux de bord spécifiques par partie prenante
-\end{itemize}
-
-\subsubsection{Module d'analyse et reporting}
-\begin{itemize}
-    \item \textbf{Business Intelligence} : Intégration avec Tableau Software
-    \item \textbf{Tableaux de bord} : Visualisation dynamique des KPI
-    \item \textbf{Analyse géospatiale} : Cartographie et tendances géographiques
-    \item \textbf{Rapports personnalisés} : Création et export selon divers critères
-    \item \textbf{Système d'audit} : Traçabilité complète des opérations
-    \item \textbf{Détection d'anomalies} : Identification des activités suspectes
-\end{itemize}
-
-\subsection{Interfaces et intégrations}
-
-\subsubsection{Interfaces externes}
-\begin{itemize}
-    \item \textbf{API ANRPTS} : Récupération des photos et des autres données des bénéficiaires
-   \item \textbf{Système de gestion des réclamations} : Une intégration avec le système existant de la DGRSSI est envisagée, mais n’a pas encore été mise en œuvre.
-
-\end{itemize}
-
-\subsubsection{Intégrations techniques}
-\begin{itemize}
-    \item \textbf{Business Intelligence} : Tableau Software pour l'analyse de données
-    \item \textbf{Géolocalisation} : Services de cartographie et positionnement
-    \item \textbf{Intelligence artificielle} : Modèle de détection des paiements anormaux
-\end{itemize}
-
-\subsection{Flux de processus principaux}
-
-\subsubsection{Processus de création et gestion d'une opération de paiement}
 \begin{enumerate}
-    \item Création de l'opération avec paramétrage complet
-    \item Import et validation de la liste des bénéficiaires
-    \item Attribution des opérateurs de paiement (si nécessaire)
-    \item Validation par l'utilisateur validateur
-    \item Démarrage de l'opération et synchronisation avec les applications mobiles
-    \item Suivi en temps réel des paiements effectués
-    \item Clôture de l'opération et suppression des données sur les appareils mobiles
-    \item Archivage des données pour référence future
+    \item L'utilisateur saisit ses identifiants (nom d'utilisateur et mot de passe)
+    \item Après validation des identifiants, le système génère un code OTP unique
+    \item Le code OTP est envoyé à l'utilisateur via un canal sécurisé (SMS ou email)
+    \item L'utilisateur doit saisir ce code dans un délai limité pour finaliser sa connexion
+    \item Le système valide le code et accorde l'accès si celui-ci est correct
 \end{enumerate}
 
-\subsubsection{Processus de paiement sur le terrain}
+\subsubsection{Aspects techniques développés}
+
+\begin{itemize}
+    \item \textbf{Génération sécurisée des codes OTP} : Utilisation d'algorithmes cryptographiques pour générer des codes aléatoires et imprévisibles
+    \item \textbf{Gestion de la durée de validité} : Implémentation d'un système de temporisation pour limiter la validité des codes OTP
+    \item \textbf{Prévention des attaques par force brute} : Mise en place de mécanismes de limitation du nombre de tentatives
+    \item \textbf{Journalisation des tentatives de connexion} : Enregistrement de toutes les tentatives d'authentification pour l'audit de sécurité
+\end{itemize}
+
+\subsection{Compétences acquises}
+
+Cette première tâche m'a permis d'acquérir et de développer plusieurs compétences essentielles :
+
+\begin{itemize}
+    \item \textbf{Sécurité des applications web} : Compréhension approfondie des mécanismes d'authentification à deux facteurs et des bonnes pratiques en matière de sécurité
+    \item \textbf{Développement d'interfaces utilisateur} : Conception d'interfaces intuitives et conformes aux standards d'accessibilité
+    \item \textbf{Cryptographie appliquée} : Utilisation d'algorithmes cryptographiques pour la génération de codes sécurisés
+    \item \textbf{Gestion de projet} : Respect des délais et des spécifications fonctionnelles
+\end{itemize}
+
+\section{Tâche 2 : Développement du système OTP pour le KYC}
+
+\subsection{Contexte et objectifs}
+
+La deuxième tâche majeure consistait à développer un système d'authentification OTP spécifiquement conçu pour les processus de vérification KYC (Know Your Customer). Le KYC est un processus crucial dans les secteurs bancaire et financier, permettant de vérifier l'identité des clients et de prévenir la fraude.
+
+L'objectif était de créer une solution d'authentification robuste et conviviale, permettant aux utilisateurs de s'identifier de manière sécurisée lors des processus de vérification d'identité.
+
+\subsection{Réalisations techniques}
+
+\subsubsection{Développement de l'interface Ibtikar KYC}
+
+J'ai conçu une interface dédiée au système "Ibtikar KYC" avec les caractéristiques suivantes :
+
+\begin{itemize}
+    \item Un design moderne et professionnel avec un logo distinctif
+    \item Un formulaire simplifié demandant uniquement le nom d'utilisateur
+    \item Un bouton d'action clair "Envoyer Otp" pour déclencher l'envoi du code
+    \item Une expérience utilisateur optimisée pour réduire les frictions
+\end{itemize}
+
+\subsubsection{Architecture du système}
+
+Le système que j'ai développé s'articule autour des composants suivants :
+
+\begin{itemize}
+    \item \textbf{Module de génération OTP} : Génération de codes à usage unique avec des paramètres de sécurité renforcés
+    \item \textbf{Service d'envoi} : Intégration avec des services de messagerie (SMS/Email) pour la distribution des codes
+    \item \textbf{Module de validation} : Vérification des codes saisis par les utilisateurs avec gestion des erreurs
+    \item \textbf{Base de données sécurisée} : Stockage temporaire et chiffré des codes OTP générés
+\end{itemize}
+
+\subsubsection{Fonctionnalités implémentées}
+
 \begin{enumerate}
-    \item Authentification de l'agent payeur sur l'application mobile
-    \item Consultation de la liste des bénéficiaires à proximité
-    \item Sélection du ménage bénéficiaire
-    \item Authentification du bénéficiaire selon la méthode appropriée
-    \item Enregistrement des données de paiement (position GPS, horodatage)
-    \item Validation de la transaction
-    \item Synchronisation avec le serveur central (immédiate ou différée selon connectivité)
-    \item Mise à jour des statistiques de paiement
+    \item \textbf{Envoi automatique de l'OTP} : Après la saisie du nom d'utilisateur, le système génère et envoie automatiquement un code OTP
+    \item \textbf{Vérification multi-canal} : Possibilité d'envoyer le code via différents canaux (SMS, email, notification push)
+    \item \textbf{Gestion des tentatives} : Limitation du nombre de demandes d'OTP pour prévenir les abus
+    \item \textbf{Traçabilité complète} : Enregistrement de toutes les opérations pour l'audit et la conformité réglementaire
 \end{enumerate}
 
-\subsubsection{Processus de reporting et analyse}
-\begin{enumerate}
-    \item Collecte et centralisation des données de paiement
-    \item Traitement et agrégation selon différents critères
-    \item Génération de tableaux de bord et rapports
-    \item Analyse géospatiale des tendances
-    \item Détection des anomalies par intelligence artificielle
-    \item Export des résultats dans les formats requis
-    \item Distribution aux parties prenantes concernées
-\end{enumerate}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{tache2_kyc_login.png}
+    \caption{Interface de connexion Ibtikar KYC - Demande d'envoi OTP}
+    \label{fig:tache2_kyc_login}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{tache2_kyc_otp.png}
+    \caption{Interface de vérification OTP - Ibtikar KYC}
+    \label{fig:tache2_kyc_otp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{tache2_kyc_dashboard.png}
+    \caption{Tableau de bord du système d'authentification KYC}
+    \label{fig:tache2_kyc_dashboard}
+\end{figure}
+
+\subsection{Compétences acquises}
+
+Cette tâche m'a permis de développer des compétences complémentaires :
+
+\begin{itemize}
+    \item \textbf{Conformité réglementaire} : Compréhension des exigences KYC et des normes de sécurité associées
+    \item \textbf{Intégration de services tiers} : Connexion avec des API de messagerie pour l'envoi de codes OTP
+    \item \textbf{Optimisation de l'expérience utilisateur} : Conception d'interfaces minimisant les étapes tout en maintenant la sécurité
+    \item \textbf{Gestion des erreurs} : Implémentation de mécanismes robustes de gestion des cas d'erreur
+\end{itemize}
+
+\section{Tâche 3 : Développement du SDK avec fonctionnalités biométriques}
+
+\subsection{Contexte et objectifs}
+
+La troisième tâche, la plus complexe et la plus enrichissante, consistait à développer un SDK (Software Development Kit) intégrant des fonctionnalités biométriques avancées. Ce SDK devait offrir une suite complète d'outils de vérification d'identité pour être intégré dans diverses applications.
+
+L'objectif était de créer un kit de développement modulaire, facile à intégrer, et offrant des fonctionnalités de pointe en matière de reconnaissance biométrique et de vérification d'identité.
+
+\subsection{Fonctionnalités développées}
+
+Le SDK que j'ai contribué à développer comprend six modules principaux :
+
+\subsubsection{1. Liveness Detection (Détection de vivacité)}
+
+Ce module permet de vérifier qu'une personne est bien présente physiquement devant la caméra et non une photo ou une vidéo. J'ai implémenté :
+
+\begin{itemize}
+    \item Des algorithmes de détection de mouvement facial
+    \item Des tests de réponse à des instructions aléatoires (cligner des yeux, tourner la tête)
+    \item Une analyse de la texture de la peau pour détecter les tentatives de fraude
+    \item Un système de scoring pour évaluer la probabilité de vivacité
+\end{itemize}
+
+\subsubsection{2. Face Matching (Correspondance faciale)}
+
+Ce module compare deux images faciales pour déterminer si elles appartiennent à la même personne :
+
+\begin{itemize}
+    \item Extraction des caractéristiques faciales (landmarks)
+    \item Calcul de similarité entre les vecteurs de caractéristiques
+    \item Génération d'un score de correspondance
+    \item Gestion des variations d'éclairage et d'angle
+\end{itemize}
+
+\subsubsection{3. e-ID Verify (Vérification d'identité électronique)}
+
+Module de vérification des documents d'identité électroniques :
+
+\begin{itemize}
+    \item Lecture et validation des puces électroniques des cartes d'identité
+    \item Vérification de l'authenticité des documents
+    \item Extraction automatique des informations personnelles
+    \item Détection de documents falsifiés ou expirés
+\end{itemize}
+
+\subsubsection{4. Face Recognition (Reconnaissance faciale)}
+
+Système de reconnaissance faciale permettant d'identifier une personne parmi une base de données :
+
+\begin{itemize}
+    \item Création et gestion d'une base de données de visages
+    \item Recherche rapide dans de grandes bases de données
+    \item Algorithmes d'apprentissage profond pour améliorer la précision
+    \item Gestion des faux positifs et faux négatifs
+\end{itemize}
+
+\subsubsection{5. OTP (One-Time Password)}
+
+Intégration d'un système OTP au sein du SDK :
+
+\begin{itemize}
+    \item Génération de codes à usage unique
+    \item Support de différents algorithmes (TOTP, HOTP)
+    \item Intégration avec les modules biométriques pour une authentification multi-facteurs
+    \item API simple pour l'intégration dans les applications
+\end{itemize}
+
+\subsubsection{6. OCR (Optical Character Recognition)}
+
+Module de reconnaissance optique de caractères pour l'extraction d'informations des documents :
+
+\begin{itemize}
+    \item Extraction de texte à partir d'images de documents d'identité
+    \item Reconnaissance de différents formats de documents
+    \item Validation et formatage automatique des données extraites
+    \item Support multilingue pour différents types de documents
+\end{itemize}
+
+\subsection{Architecture technique}
+
+Le SDK a été conçu avec une architecture modulaire permettant :
+
+\begin{itemize}
+    \item \textbf{Indépendance des modules} : Chaque fonctionnalité peut être utilisée séparément
+    \item \textbf{Facilité d'intégration} : API simple et documentation complète
+    \item \textbf{Performance optimisée} : Utilisation de techniques d'optimisation pour des temps de réponse rapides
+    \item \textbf{Sécurité renforcée} : Chiffrement des données sensibles et protection contre les attaques
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{tache3_sdk_menu.jpg}
+    \caption{Menu principal du SDK - Fonctionnalités biométriques disponibles}
+    \label{fig:tache3_sdk_menu}
+\end{figure}
+
+\subsection{Compétences acquises}
+
+Cette tâche complexe m'a permis d'acquérir des compétences avancées :
+
+\begin{itemize}
+    \item \textbf{Intelligence artificielle et apprentissage automatique} : Utilisation de modèles de deep learning pour la reconnaissance faciale
+    \item \textbf{Traitement d'images} : Manipulation et analyse d'images pour l'extraction de caractéristiques
+    \item \textbf{Développement de SDK} : Conception d'API et de bibliothèques réutilisables
+    \item \textbf{Biométrie} : Compréhension approfondie des technologies biométriques et de leurs applications
+    \item \textbf{Optimisation des performances} : Techniques d'optimisation pour traiter les données en temps réel
+    \item \textbf{Sécurité des données biométriques} : Protection des données sensibles et conformité RGPD
+\end{itemize}
+
+\section{Tâche 4 : Développement du SDK multi-sectoriel}
+
+\subsection{Contexte et objectifs}
+
+La quatrième tâche consistait à adapter et étendre le SDK développé précédemment pour répondre aux besoins spécifiques de différents secteurs d'activité. L'objectif était de créer une solution de vérification d'identité intelligente, sécurisée et fiable, applicable à divers domaines professionnels.
+
+\subsection{Solution eKYC développée}
+
+J'ai participé au développement d'une solution eKYC (electronic Know Your Customer) complète intégrant la reconnaissance faciale et la détection de vivacité pour une vérification d'identité rapide, sécurisée et sans contact.
+
+\subsubsection{Caractéristiques principales}
+
+La solution eKYC que nous avons développée offre :
+
+\begin{itemize}
+    \item \textbf{Téléversement sécurisé de documents} : Import des documents d'identité officiels en toute sécurité
+    \item \textbf{Vérification biométrique avancée} : Reconnaissance faciale et détection de vivacité (liveness) pour une sécurité maximale
+    \item \textbf{Notifications instantanées} : Suivi de chaque étape du processus de vérification en temps réel
+    \item \textbf{Paiement en ligne intégré} : Possibilité d'effectuer les paiements nécessaires directement depuis la plateforme
+    \item \textbf{Traitement respectueux des données} : Gestion des données personnelles avec la plus grande confidentialité et conformité aux réglementations
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{tache4_ekyc_features.png}
+    \caption{Fonctionnalités principales de la solution eKYC}
+    \label{fig:tache4_ekyc_features}
+\end{figure}
+
+\subsection{Adaptation aux différents secteurs}
+
+Le SDK a été adapté pour répondre aux besoins spécifiques de six secteurs clés :
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{tache4_secteurs.png}
+    \caption{Secteurs ciblés par la solution eKYC multi-sectorielle}
+    \label{fig:tache4_secteurs}
+\end{figure}
+
+\subsubsection{1. Banques et Finances}
+
+Adaptation pour :
+\begin{itemize}
+    \item L'ouverture de comptes bancaires à distance
+    \item La vérification d'identité pour les transactions importantes
+    \item La conformité avec les réglementations anti-blanchiment (AML)
+    \item La prévention de la fraude financière
+\end{itemize}
+
+\subsubsection{2. FinTech et Télécoms}
+
+Personnalisation pour :
+\begin{itemize}
+    \item L'activation de cartes SIM et services mobiles
+    \item Les services de paiement mobile
+    \item La vérification rapide des nouveaux utilisateurs
+    \item L'authentification pour les transactions financières numériques
+\end{itemize}
+
+\subsubsection{3. E-commerce}
+
+Fonctionnalités adaptées pour :
+\begin{itemize}
+    \item La vérification des acheteurs pour les transactions de grande valeur
+    \item La prévention de la fraude à la carte de crédit
+    \item L'authentification des vendeurs sur les marketplaces
+    \item La sécurisation des livraisons
+\end{itemize}
+
+\subsubsection{4. Ressources Humaines}
+
+Solutions pour :
+\begin{itemize}
+    \item La vérification d'identité lors du recrutement
+    \item L'authentification pour l'accès aux systèmes RH
+    \item La gestion sécurisée des dossiers employés
+    \item Le contrôle d'accès aux locaux
+\end{itemize}
+
+\subsubsection{5. Services Publics}
+
+Applications pour :
+\begin{itemize}
+    \item L'accès aux services administratifs en ligne
+    \item La délivrance de documents officiels
+    \item La vérification d'identité pour les prestations sociales
+    \item L'authentification pour les démarches administratives
+\end{itemize}
+
+\subsubsection{6. Éducation}
+
+Utilisation pour :
+\begin{itemize}
+    \item L'inscription et la vérification des étudiants
+    \item L'authentification pour les examens en ligne
+    \item Le contrôle d'accès aux ressources éducatives
+    \item La sécurisation des diplômes et certificats numériques
+\end{itemize}
+
+\subsection{Développement technique}
+
+Pour chaque secteur, j'ai contribué à :
+
+\begin{itemize}
+    \item \textbf{Personnaliser les workflows} : Adapter les processus de vérification aux besoins spécifiques
+    \item \textbf{Configurer les niveaux de sécurité} : Ajuster les seuils de validation selon les exigences sectorielles
+    \item \textbf{Développer des interfaces dédiées} : Créer des interfaces utilisateur adaptées à chaque contexte
+    \item \textbf{Intégrer avec les systèmes existants} : Assurer la compatibilité avec les infrastructures en place
+    \item \textbf{Documenter les cas d'usage} : Produire une documentation spécifique pour chaque secteur
+\end{itemize}
+
+\subsection{Compétences acquises}
+
+Cette dernière tâche m'a permis de développer :
+
+\begin{itemize}
+    \item \textbf{Compréhension multi-sectorielle} : Connaissance des besoins et contraintes de différents secteurs d'activité
+    \item \textbf{Adaptabilité technique} : Capacité à adapter une solution technique à des contextes variés
+    \item \textbf{Gestion de la conformité} : Compréhension des différentes réglementations sectorielles (RGPD, AML, etc.)
+    \item \textbf{Communication avec les parties prenantes} : Interaction avec des clients de différents secteurs
+    \item \textbf{Documentation technique} : Rédaction de documentation adaptée à différents publics
+\end{itemize}
+
+\section{Compétences transversales acquises}
+
+Au-delà des compétences techniques spécifiques à chaque tâche, ce stage m'a permis de développer des compétences transversales essentielles :
+
+\subsection{Compétences techniques générales}
+
+\begin{itemize}
+    \item \textbf{Développement logiciel} : Maîtrise de langages de programmation et de frameworks modernes
+    \item \textbf{Architecture logicielle} : Conception de systèmes modulaires et évolutifs
+    \item \textbf{Sécurité informatique} : Implémentation de mécanismes de sécurité robustes
+    \item \textbf{Tests et qualité} : Mise en place de tests unitaires et d'intégration
+    \item \textbf{Gestion de version} : Utilisation de systèmes de contrôle de version (Git)
+    \item \textbf{Documentation} : Rédaction de documentation technique et utilisateur
+\end{itemize}
+
+\subsection{Compétences professionnelles}
+
+\begin{itemize}
+    \item \textbf{Travail en équipe} : Collaboration efficace avec des équipes pluridisciplinaires
+    \item \textbf{Gestion du temps} : Respect des délais et priorisation des tâches
+    \item \textbf{Résolution de problèmes} : Approche méthodique pour résoudre des problèmes complexes
+    \item \textbf{Communication} : Présentation claire des solutions techniques à différents publics
+    \item \textbf{Apprentissage continu} : Capacité à apprendre rapidement de nouvelles technologies
+    \item \textbf{Rigueur et qualité} : Attention aux détails et respect des standards de qualité
+\end{itemize}
+
+\section{Conclusion}
+
+Ce stage a été une expérience extrêmement enrichissante qui m'a permis de mettre en pratique mes connaissances théoriques tout en acquérant de nouvelles compétences techniques et professionnelles. Les quatre tâches principales que j'ai réalisées m'ont offert une vision complète du développement de solutions de sécurité et de vérification d'identité, depuis la conception jusqu'à l'adaptation multi-sectorielle.
+
+Le développement des systèmes OTP pour le Registre Social et le KYC m'a initié aux enjeux de la sécurité des systèmes d'authentification. La création du SDK avec fonctionnalités biométriques m'a permis d'explorer des technologies de pointe en intelligence artificielle et en traitement d'images. Enfin, l'adaptation du SDK à différents secteurs m'a sensibilisé à l'importance de comprendre les besoins spécifiques de chaque domaine d'application.
+
+Ces expériences m'ont préparé à relever les défis du monde professionnel et ont renforcé ma passion pour le développement de solutions technologiques innovantes au service de la sécurité et de l'identité numérique.
